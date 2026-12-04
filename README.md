@@ -6,19 +6,20 @@ Explore historical and official-split MNIST experiments, draw a 4 or 9 for actua
 
 [Quick start](#installation-and-quick-start) · [Experimental evidence](#verified-research-results) · [Original academic report](docs/sources/2024-original-report.pdf)
 
-![Measured official-split research visualization: recorded convergence, confusion matrix and learned coefficients](figures/gradient-research-preview.png)
+![Gradient research overview: official-split convergence, confusion matrix and learned coefficients](figures/screenshots/gradient-overview.png)
 
-*Numerical figure generated from recovered certified measurements, not a browser screenshot.*
+*Authentic browser capture from [certification run 47235659477](https://github.com/ryanrowe2/mnist-logistic-optimization/actions/runs/47235659477), Chromium 159.0.8154.6. The 96.3% result is a recorded held-out MNIST measurement.*
 
 ## Application
 
-Gradient brings the original computational engine into a self-contained browser interface:
+| Digit laboratory | Optimization laboratory |
+|---|---|
+| ![Actual synthetic digit 4 inference](figures/screenshots/gradient-inference.png) | ![Actual three-method synthetic optimization trajectories](figures/screenshots/gradient-optimization.png) |
+| Draw a digit and inspect its 28×28 raster, signed model score and prediction. | Execute three descent geometries, adjust step size and inspect real loss histories. |
 
-| Research overview | Digit laboratory | Optimization laboratory |
-|---|---|---|
-| Recorded convergence, confusion matrices, recall and coefficient field | Draw a 4 or 9, inspect the 28×28 input raster and execute the recovered trained model | Compute Euclidean, infinity-norm and greedy-coordinate paths and losses on a synthetic two-feature dataset |
+[Scientific provenance screenshot](figures/screenshots/gradient-provenance.png) · [Mobile overview screenshot](figures/screenshots/gradient-mobile-overview.png) · [Measured research figure](figures/gradient-research-preview.png)
 
-Authentic browser screenshots are a pending publication gate. The candidate deliberately contains no simulated screenshots or reproduced dataset images.
+The model recognizes only 4 and 9. Synthetic presets are interface examples, not MNIST test images or evidence of general accuracy. In the certified run, the official model classified both synthetic presets (4 and 9) as 4; both predictions matched the original NumPy engine. A sigmoid score is not calibrated confidence or an unknown-digit detector. No model weights were adjusted for the demonstration.
 
 ## Verified research results
 
@@ -65,7 +66,7 @@ No dataset download, database or external service is needed at application start
 
 ## Installation and quick start
 
-From the extracted source checkout (Python 3.10+; application candidate locally tested on 3.13.5):
+From the source checkout (Python 3.10+; complete application certification used Python 3.13):
 
 ```bash
 python -m venv .venv
@@ -76,7 +77,7 @@ python -m pip install -r requirements-app.txt
 python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-Open http://127.0.0.1:8000 in a browser. Run from the source checkout, not the research-only wheel. The app requirements now specify security-remediated resolution inputs. The final exact hash lock, fresh installed audit and compatibility tests against those upgraded dependencies are publication gates. Local tests used the prior installed environment; do not expose it publicly.
+Open http://127.0.0.1:8000 in a browser. Run from the source checkout, not the research-only wheel. The application requirements are resolution inputs, not an exact lock. The [certification artifact](https://github.com/ryanrowe2/mnist-logistic-optimization/actions/runs/47235659477/artifacts/15788367696) records the exact hashed Linux/Python 3.13 build and application environments, valid for that run. Re-resolve and audit dependencies for new installations; run this application locally, not as a public service. Browser tooling is only needed for testing, not normal application startup.
 
 ## Research reproduction
 
@@ -91,23 +92,29 @@ Live OpenML reproduction requires network access and a fresh output directory; i
 
 ## Engineering verification
 
-The protected baseline [CI run 43725482375](https://github.com/ryanrowe2/mnist-logistic-optimization/actions/runs/43725482375) passed 294 offline tests per Python 3.10, 3.12 and 3.13 environment. The original numerical package, scripts, pyproject and test suite are preserved. The candidate adds application-level numerical parity, evidence integrity and HTTP contract tests. The [first hosted certification](https://github.com/ryanrowe2/mnist-logistic-optimization/actions/runs/47232716744) passed all three research jobs; the browser dependency lock failed. The proposed remediation builds the official Playwright 1.65.3 source distribution, supplies a separately hash-verified Node 26.14.0 executable, and requires the unchanged strict wheel validator plus installed audits. The browser build has not yet been certified.
+[Hosted certification run 47235659477](https://github.com/ryanrowe2/mnist-logistic-optimization/actions/runs/47235659477) passed all four required jobs against certification commit `fbbdfaf94bc6b02fb78850b51374620d475c970b`:
+
+| Verification | Recorded result |
+|---|---|
+| Research matrix | 294 tests passed on each of Python 3.10, 3.12 and 3.13; one network case deselected per environment |
+| Locked application environment | 294 research tests, 96 application tests and nine live HTTP groups passed |
+| Dependencies | Eight build and 47 application wheel entries independently validated; offline installation, pip check and both installed Python audits passed with no known vulnerabilities reported |
+| Chromium | Seven browser check groups, four views at 1440/768/390/320 px, no horizontal overflow, console errors, CSP violations or external browser requests |
+| Visual evidence | Eight authentic screenshots verified by SHA-256; five owner-approved for publication |
+
+The original computational package, research scripts, tests and academic report remain unchanged. The official Playwright 1.65.3 source build passed the original strict wheel validator; its separate Node.js 26.14.0 runtime and Chromium 159.0.8154.6 were exercised by the hosted browser tests. Native security clearance is **not** implied by these historical results: an upstream Node security release was announced for on or after December 9, 2026, and later Chromium source tags contain memory-safety fixes absent from the tested upstream tag. These native tools were used only for isolated browser testing, are not shipped with Gradient, and are not needed for ordinary local use. No material delivered-application security defect or compromise of the historical evidence has been established. Use a current, supported browser for local use; review and update the test toolchain when applicable security fixes are published. The owner accepted the residual test-infrastructure risk on December 3, 2026; comprehensive native security clearance is not claimed. See [application and certification record](docs/gradient-application.md) and [research release status](docs/release-status.md).
 
 ```bash
-
-# Use the certified offline hash-locked application environment for these checks.
+# From an independently verified, audited application environment:
 python -m pytest -m 'not network'
 python -m pytest app/tests -q
 python app/tests/http_check.py
-# Set PLAYWRIGHT_NODEJS_PATH to the verified external Node executable first.
-python -m playwright install chromium
-python app/tests/browser_check.py --output /tmp/gradient-screenshots
 sha256sum -c MANIFEST.sha256
 python scripts/build_release.py --output ../mnist-logistic-optimization-release.zip
 python scripts/verify_release.py ../mnist-logistic-optimization-release.zip
 ```
 
-The proposed CI procedure in `.github/workflows/ci.yml` is the reference for building and verifying the browser toolchain; do not substitute the rejected binary wheel. See [release status](docs/release-status.md) and [Gradient evidence and certification](docs/gradient-application.md). Local Ruff 0.17.5 formatting and lint pass. The 294 original regression cases, 76 application cases (including 14 new request-security cases), and nine live HTTP groups passed locally. Browser certification and the upgraded, hash-locked dependency audit remain publication gates for this local proposal.
+For browser certification use the pinned official-source workflow in `.github/workflows/ci.yml`, with a separately authenticated external Node runtime and recorded Chromium version; review applicable native advisories before new certification runs. Do not substitute the rejected binary wheel or bypass the validator. The screenshots above document the historical successful run, not a fresh certification of the documentation-only release candidate.
 
 ## Repository navigation
 
@@ -120,4 +127,4 @@ The proposed CI procedure in `.github/workflows/ci.yml` is the reference for bui
 
 ## Attribution and licensing
 
-Ryan Rowe · UC San Diego Mathematics–Computer Science · MATH 173A numerical optimization. The original July 18, 2024 report is preserved verbatim. The modern NumPy package and Gradient application are subsequent reconstruction and engineering work. MNIST creators: Yann LeCun, Corinna Cortes and Christopher J. C. Burges; data acquisition via OpenML dataset 554. Software is MIT licensed; MNIST is documented as CC BY-SA 3.0. Third-party data and academic materials retain their applicable rights; see the [curated numerical evidence notice](docs/gradient-evidence-rights.md). See [ATTRIBUTION.md](ATTRIBUTION.md) and [LICENSE](LICENSE).
+Ryan Rowe · UC San Diego Mathematics–Computer Science · MATH 173A numerical optimization. The original July 18, 2024 report is preserved verbatim. The modern NumPy package and Gradient application are subsequent reconstruction and engineering work. MNIST creators: Yann LeCun, Corinna Cortes and Christopher J. C. Burges; data acquisition via OpenML dataset 554. Software is MIT licensed; MNIST is documented as CC BY-SA 3.0. Third-party data and academic materials retain their applicable rights; see the [curated numerical evidence and approved screenshot notice](docs/gradient-evidence-rights.md). See [ATTRIBUTION.md](ATTRIBUTION.md) and [LICENSE](LICENSE).
