@@ -4,6 +4,8 @@
 
 Explore historical and official-split MNIST experiments, draw a 4 or 9 for actual model inference, inspect learned coefficients, and execute three first-order descent methods on a controlled synthetic dataset.
 
+My original UC San Diego MATH 173A research and subsequent reconstruction underpin this laboratory. [Attribution and licensing](#attribution-and-licensing) documents the academic and engineering provenance.
+
 [Quick start](#installation-and-quick-start) · [Experimental evidence](#verified-research-results) · [Original academic report](docs/sources/2024-original-report.pdf)
 
 ![Gradient research overview: official-split convergence, confusion matrix and learned coefficients](figures/screenshots/gradient-overview.png)
@@ -77,7 +79,7 @@ python -m pip install -r requirements-app.txt
 python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-Open http://127.0.0.1:8000 in a browser. Run from the source checkout, not the research-only wheel. The application requirements are resolution inputs, not an exact lock. The [certification artifact](https://github.com/ryanrowe2/mnist-logistic-optimization/actions/runs/47235659477/artifacts/15788367696) records the exact hashed Linux/Python 3.13 build and application environments, valid for that run. Re-resolve and audit dependencies for new installations; run this application locally, not as a public service. Browser tooling is only needed for testing, not normal application startup.
+Open http://127.0.0.1:8000 in a browser. Run from the source checkout, not the research-only wheel. The application requirements are resolution inputs, not an exact lock. The [certification artifact](https://github.com/ryanrowe2/mnist-logistic-optimization/actions/runs/47235659477/artifacts/15788367696) records the exact hashed Linux/Python 3.13 build and application environments, valid for that run and available only while GitHub retains the artifact. The [published certification record](docs/gradient-application.md) preserves the recorded results and provenance. Re-resolve and audit dependencies for new installations; run this application locally, not as a public service. Browser tooling is only needed for testing, not normal application startup.
 
 ## Research reproduction
 
@@ -122,7 +124,7 @@ For browser certification use the pinned official-source workflow in `.github/wo
 - `src/mnist_optimization/` — numerical objective, gradient, optimization, dataset splitting and evaluation.
 - `scripts/` — research reproduction, tuning, synthetic validation, dependency lock and publication integrity.
 - `tests/` — preserved original regression tests.
-- `docs/` — research methodology, original report, engineering history and [archived original README](docs/original-repository-readme.md).
+- `docs/` — research methodology, original report and engineering history. Read the [original README in its historical repository context](https://github.com/ryanrowe2/mnist-logistic-optimization/blob/62410bdf35133cac93c2eebb9ddce14725a30c05/README.md) for its relative links, or view the [byte-identical archived copy](docs/original-repository-readme.md).
 - `locks/`, `release-files.json`, `MANIFEST.sha256` — reference environment and release inventory.
 
 ## Attribution and licensing
