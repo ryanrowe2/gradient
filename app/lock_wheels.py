@@ -31,7 +31,7 @@ def roots() -> list[Requirement]:
     return [Requirement(item) for item in specs]
 
 
-def make_lock(wheelhouse: Path, output: Path) -> None:
+def make_lock(wheelhouse: Path, output: Path, *, required: list[Requirement] | None = None) -> None:
     guard_path(wheelhouse)
     guard_path(output)
     versions, graph, digests = {}, {}, {}
@@ -55,7 +55,7 @@ def make_lock(wheelhouse: Path, output: Path) -> None:
         for dependency in graph[name]:
             visit(dependency, set(req.extras))
 
-    for root in roots():
+    for root in roots() if required is None else required:
         visit(root, set())
     if {name for name, _ in processed} != set(versions):
         raise ValueError("Wheelhouse contains distributions outside the resolved application dependency closure")
@@ -73,13 +73,20 @@ def main() -> None:
     parser.add_argument("--inputs", type=Path)
     parser.add_argument("--wheelhouse", type=Path)
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--roots-file", type=Path, help="Explicit verified upstream build roots; default is full app")
     args = parser.parse_args()
-    if args.inputs and not args.wheelhouse and not args.output:
+    if args.inputs and not args.wheelhouse and not args.output and not args.roots_file:
         guard_path(args.inputs)
         with args.inputs.open("x", encoding="utf-8") as f:
             f.write("\n".join(str(req) for req in roots()) + "\n")
     elif args.wheelhouse and args.output and not args.inputs:
-        make_lock(args.wheelhouse, args.output)
+        required = None
+        if args.roots_file:
+            guard_path(args.roots_file)
+            required = [Requirement(line) for line in args.roots_file.read_text().splitlines() if line.strip()]
+            if not required or any(req.url for req in required):
+                parser.error("build roots must be nonempty index requirements")
+        make_lock(args.wheelhouse, args.output, required=required)
     else:
         parser.error("provide --inputs or --wheelhouse and --output")
 

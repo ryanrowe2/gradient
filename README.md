@@ -91,13 +91,15 @@ Live OpenML reproduction requires network access and a fresh output directory; i
 
 ## Engineering verification
 
-The protected baseline [CI run 43725482375](https://github.com/ryanrowe2/mnist-logistic-optimization/actions/runs/43725482375) passed 294 offline tests per Python 3.10, 3.12 and 3.13 environment. The original numerical package, scripts, pyproject and test suite are preserved. The local candidate adds application-level numerical parity, evidence integrity and HTTP contract tests.
+The protected baseline [CI run 43725482375](https://github.com/ryanrowe2/mnist-logistic-optimization/actions/runs/43725482375) passed 294 offline tests per Python 3.10, 3.12 and 3.13 environment. The original numerical package, scripts, pyproject and test suite are preserved. The candidate adds application-level numerical parity, evidence integrity and HTTP contract tests. The [first hosted certification](https://github.com/ryanrowe2/mnist-logistic-optimization/actions/runs/47232716744) passed all three research jobs; the browser dependency lock failed. The proposed remediation builds the official Playwright 1.65.3 source distribution, supplies a separately hash-verified Node 26.14.0 executable, and requires the unchanged strict wheel validator plus installed audits. The browser build has not yet been certified.
 
 ```bash
-python -m pip install -r requirements-app-test.txt
+
+# Use the certified offline hash-locked application environment for these checks.
 python -m pytest -m 'not network'
 python -m pytest app/tests -q
 python app/tests/http_check.py
+# Set PLAYWRIGHT_NODEJS_PATH to the verified external Node executable first.
 python -m playwright install chromium
 python app/tests/browser_check.py --output /tmp/gradient-screenshots
 sha256sum -c MANIFEST.sha256
@@ -105,7 +107,7 @@ python scripts/build_release.py --output ../mnist-logistic-optimization-release.
 python scripts/verify_release.py ../mnist-logistic-optimization-release.zip
 ```
 
-See [release status](docs/release-status.md) and [Gradient evidence and certification](docs/gradient-application.md). Local Ruff 0.17.5 formatting and lint pass. The 294 original regression cases, 76 application cases (including 14 new request-security cases), and nine live HTTP groups passed locally. Browser certification and the upgraded, hash-locked dependency audit remain publication gates for this local proposal.
+The proposed CI procedure in `.github/workflows/ci.yml` is the reference for building and verifying the browser toolchain; do not substitute the rejected binary wheel. See [release status](docs/release-status.md) and [Gradient evidence and certification](docs/gradient-application.md). Local Ruff 0.17.5 formatting and lint pass. The 294 original regression cases, 76 application cases (including 14 new request-security cases), and nine live HTTP groups passed locally. Browser certification and the upgraded, hash-locked dependency audit remain publication gates for this local proposal.
 
 ## Repository navigation
 
