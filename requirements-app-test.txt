@@ -1,0 +1,5 @@
+# Secure resolution input; the installed environment must pass the full vulnerability audit.
+httpx>=0.28.1,<1
+# Certification builds the verified official sdist.
+playwright==1.65.3
+pytest>=9.0.3,<10

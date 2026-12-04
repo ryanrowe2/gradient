@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "artifact_id": 13992320674,
+  "artifact_sha256": "ee176d68ad96370aef24899dfebb4d07ba67e9d04005d209b7c89a973cb95cd3",
+  "files": {
+    "full_real_mnist_summary.json": "279fc791916ca5f02f398b715f240e3d16d4b7aab8844a31e7aee5d4af5895c1",
+    "historical_4_9/metrics.json": "f50cbb0746c2703a9a4c371e51acfca5e6df73e4a04b8140b76cb2a063b8ce25",
+    "historical_4_9/numeric_results.npz": "7e3fd348fe30bbeab9625d24a263693e7274d7f39a9995ed648f6fa73860c288",
+    "official_4_9/metrics.json": "de7cd560936fbef6efe8baf7e3f49b553c7bb0d4ea9e9f4aef2c7e02dca59cd9",
+    "official_4_9/numeric_results.npz": "f000fc2dc3e93011e194ae1ba30c2318338e7b371e6959097250b24da6fb0d95"
+  }
+}

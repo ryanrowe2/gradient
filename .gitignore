@@ -35,3 +35,7 @@ results/**/_SUCCESS.json
 results/*
 !results/synthetic_validation.json
 real_mnist_validation/
+
+# Only the reviewed recovered experiment arrays are intentionally tracked.
+!app/evidence/historical_4_9/numeric_results.npz
+!app/evidence/official_4_9/numeric_results.npz

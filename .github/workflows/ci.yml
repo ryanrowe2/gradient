@@ -36,11 +36,22 @@ jobs:
       matrix:
         python-version: ['3.10', '3.12', '3.13']
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: ${{ matrix.python-version }}
           cache: pip
+      - name: Verify committed release inventory before build
+        run: |
+          sha256sum -c MANIFEST.sha256
+          python - <<'PY'
+          import json, subprocess
+          from pathlib import Path
+          tracked = set(subprocess.check_output(["git", "ls-files"], text=True).splitlines())
+          allowed = set(json.loads(Path("release-files.json").read_text())["files"])
+          manifested = {line.split("  ", 1)[1] for line in Path("MANIFEST.sha256").read_text().splitlines()}
+          assert tracked == allowed | {"MANIFEST.sha256"} == manifested | {"MANIFEST.sha256"}
+          PY
       - name: Install package and QA requirements
         run: python -m pip install -e '.[dev]'
       - name: Ruff static analysis and formatting
@@ -53,6 +64,7 @@ jobs:
         run: |
           python scripts/build_release.py --output /tmp/mnist-logistic-release.zip
           python scripts/verify_release.py /tmp/mnist-logistic-release.zip
+          git diff --exit-code -- MANIFEST.sha256
       - name: Build distribution wheel
         run: python -m pip wheel . --no-deps -w dist
       - name: Install built wheel and run installed CLI
@@ -67,7 +79,7 @@ jobs:
 
       - name: Retain test and release evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: python-${{ matrix.python-version }}-certification
           path: |
@@ -78,13 +90,101 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
+  gradient-application:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.13'
+          cache: pip
+      - name: Verify committed manifest
+        run: sha256sum -c MANIFEST.sha256
+      - name: Acquire and hash-lock application and test wheels
+        run: |
+          printf '%s\n' 'packaging==26.4 --hash=sha256:81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2' > /tmp/gradient-bootstrap.txt
+          python -m pip install --require-hashes -r /tmp/gradient-bootstrap.txt
+          mkdir /tmp/gradient-browser-inputs /tmp/gradient-built /tmp/gradient-build-wheels
+          curl --fail --location --proto '=https' --max-filesize 33554432 --max-time 180 \
+            https://files.pythonhosted.org/packages/57/e5/a02f83086bdc1d3737f6600d32002677dd5ac9bccd7780c7d4acc2680233/playwright-1.65.3.tar.gz \
+            --output /tmp/gradient-browser-inputs/playwright-1.65.3.tar.gz
+          python -m app.browser_toolchain source-roots /tmp/gradient-browser-inputs/playwright-1.65.3.tar.gz gradient-browser-build-roots.txt
+          python -m pip download --only-binary=:all: -r gradient-browser-build-roots.txt -d /tmp/gradient-build-wheels
+          python -m app.lock_wheels --roots-file gradient-browser-build-roots.txt --wheelhouse /tmp/gradient-build-wheels --output gradient-browser-build-hashed.txt
+          python -m venv /tmp/gradient-builder
+          /tmp/gradient-builder/bin/python -m pip install --no-index --find-links /tmp/gradient-build-wheels --require-hashes -r gradient-browser-build-hashed.txt
+          /tmp/gradient-builder/bin/python -m pip check
+          python -m venv /tmp/gradient-auditor
+          /tmp/gradient-auditor/bin/python -m pip install pip-audit
+          /tmp/gradient-auditor/bin/pip-audit --version
+          /tmp/gradient-auditor/bin/pip-audit --strict --path /tmp/gradient-builder/lib/python3.13/site-packages --format json --output gradient-browser-build-audit.json
+          SOURCE_DATE_EPOCH=1796083200 /tmp/gradient-builder/bin/python -m pip wheel --no-index --no-deps --no-build-isolation \
+            /tmp/gradient-browser-inputs/playwright-1.65.3.tar.gz -w /tmp/gradient-built
+          python -m app.browser_toolchain verify-wheel /tmp/gradient-built/playwright-1.65.3-py3-none-any.whl > gradient-browser-source-wheel.json
+          python -m app.lock_wheels --inputs /tmp/gradient-roots.txt
+          python -m pip download --only-binary=:all: -r /tmp/gradient-roots.txt /tmp/gradient-built/playwright-1.65.3-py3-none-any.whl -d /tmp/gradient-wheelhouse
+          cmp /tmp/gradient-built/playwright-1.65.3-py3-none-any.whl /tmp/gradient-wheelhouse/playwright-1.65.3-py3-none-any.whl
+          python -m app.lock_wheels --wheelhouse /tmp/gradient-wheelhouse --output gradient-py313-linux-hashed.txt
+          python -m venv /tmp/gradient-venv
+          /tmp/gradient-venv/bin/python -m pip install --no-index --find-links /tmp/gradient-wheelhouse --require-hashes -r gradient-py313-linux-hashed.txt
+          /tmp/gradient-venv/bin/python -m pip check
+          /tmp/gradient-venv/bin/python -m pip list --format=json > gradient-installed.json
+          echo "/tmp/gradient-venv/bin" >> "$GITHUB_PATH"
+          echo "PYTHONPATH=$PWD/src:$PWD" >> "$GITHUB_ENV"
+      - name: Audit installed application environment
+        run: |
+          /tmp/gradient-auditor/bin/pip-audit --strict --path /tmp/gradient-venv/lib/python3.13/site-packages --format json --output gradient-vulnerability-audit.json
+      - name: Verify Ruff and original regression in locked application environment
+        run: |
+          ruff check .
+          ruff format --check .
+          python -m pytest -p pytest_cov -m 'not network' --cov=mnist_optimization --cov=scripts --cov-report=xml:gradient-research-coverage.xml --junitxml=gradient-research-tests.xml --cov-fail-under=80
+      - name: Application regression and real HTTP integration
+        run: |
+          python -m pytest app/tests -q --junitxml=gradient-tests.xml
+          python app/tests/http_check.py > gradient-http.json
+      - name: Install Chromium and verify live browser interactions
+        run: |
+          curl --fail --location --proto '=https' --max-filesize 67108864 --max-time 180 \
+            https://nodejs.org/dist/v26.14.0/node-v26.14.0-linux-x64.tar.xz \
+            --output /tmp/gradient-browser-inputs/node-v26.14.0-linux-x64.tar.xz
+          python -m app.browser_toolchain install-node /tmp/gradient-browser-inputs/node-v26.14.0-linux-x64.tar.xz /tmp/gradient-browser-inputs/node > gradient-browser-node.json
+          export PLAYWRIGHT_NODEJS_PATH=/tmp/gradient-browser-inputs/node
+          python -m playwright install --with-deps chromium
+          python app/tests/browser_check.py --output /tmp/gradient-screenshots > gradient-browser.json
+      - name: Retain application verification evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: gradient-application-certification
+          path: |
+            gradient-tests.xml
+            gradient-http.json
+            gradient-browser.json
+            gradient-browser-build-roots.txt
+            gradient-browser-build-hashed.txt
+            gradient-browser-build-audit.json
+            gradient-browser-source-wheel.json
+            gradient-browser-node.json
+            /tmp/gradient-build-wheels/*.whl
+            gradient-py313-linux-hashed.txt
+            /tmp/gradient-wheelhouse/*.whl
+            gradient-installed.json
+            gradient-vulnerability-audit.json
+            gradient-research-coverage.xml
+            gradient-research-tests.xml
+            /tmp/gradient-screenshots/
+          if-no-files-found: warn
+          retention-days: 30
+
   openml-smoke:
     if: github.event_name == 'workflow_dispatch' && inputs.run_mnist_smoke
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: '3.12'
           cache: pip
@@ -99,8 +199,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: '3.12'
           cache: pip
@@ -110,7 +210,7 @@ jobs:
         run: python scripts/verify_real_mnist.py --output-root real_mnist_validation
       - name: Upload original observed results and full-dataset fingerprints
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: real-mnist-full-validation
           path: real_mnist_validation/
@@ -122,8 +222,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: '3.13'
           cache: pip
@@ -143,7 +243,7 @@ jobs:
         run: |
           cd /tmp
           python -c "import numpy, matplotlib, sklearn, pandas, pytest, packaging, ruff; print('Verified locked imports')"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: reference-py313-linux-hash-lock
           path: |

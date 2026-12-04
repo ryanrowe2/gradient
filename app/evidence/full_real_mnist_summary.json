@@ -1,0 +1,57 @@
+{
+  "dataset_sha256": "6fa79764e29482b5274f3e17a3cc19a33bc231ec24c9c23fe6c5181328475a76",
+  "note": "Observed measurements from the fetch_openml(data_id=554) route; no independently verified reference digest. Historical shuffle seed is unknown.",
+  "runs": {
+    "historical_4_9": {
+      "accuracy": 0.957,
+      "accuracy_wilson_95_interval": {
+        "confidence": 0.95,
+        "lower": 0.942580996155916,
+        "method": "Wilson",
+        "upper": 0.9679213465882865
+      },
+      "configuration": {
+        "digits": [
+          4,
+          9
+        ],
+        "iterations": 10000,
+        "l2": 0,
+        "method": "gd",
+        "protocol": "historical",
+        "record_every": 1,
+        "seed": 2024,
+        "step_size": 0.0001,
+        "test_per_class": 500,
+        "train_per_class": 500
+      },
+      "errors": 43
+    },
+    "official_4_9": {
+      "accuracy": 0.963,
+      "accuracy_wilson_95_interval": {
+        "confidence": 0.95,
+        "lower": 0.9494176025179306,
+        "method": "Wilson",
+        "upper": 0.9730388191244452
+      },
+      "configuration": {
+        "digits": [
+          4,
+          9
+        ],
+        "iterations": 2000,
+        "l2": 0.01,
+        "method": "gd",
+        "protocol": "official",
+        "record_every": 50,
+        "seed": 2024,
+        "step_size": 0.3,
+        "test_per_class": 500,
+        "train_per_class": 2000
+      },
+      "errors": 37
+    }
+  },
+  "source": "openml_loader_observed_unverified"
+}
