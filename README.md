@@ -68,12 +68,27 @@ No dataset download, database or external service is needed at application start
 
 ## Installation and quick start
 
-From the source checkout (Python 3.10+; complete application certification used Python 3.13):
+From the source checkout, use Python 3.13 for the recommended application setup. Complete application certification used Linux/Python 3.13; the research package declares Python 3.10+. The certified-view data is bundled; no MNIST download is required for the local application.
+
+Create and activate a virtual environment using the commands for your shell.
+
+Linux (certified application environment) or macOS (shell syntax only), with Python 3.13 installed:
 
 ```bash
-python -m venv .venv
-# macOS/Linux: source .venv/bin/activate
-# Windows: .venv\Scripts\activate
+python3.13 -m venv .venv
+source .venv/bin/activate
+```
+
+Windows PowerShell (shell syntax only), with Python 3.13 and the Python launcher installed:
+
+```powershell
+py -3.13 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
+
+The macOS and Windows activation examples do not establish full application certification on those platforms. With the environment activated, install and launch from the repository root:
+
+```bash
 python -m pip install -e '.[dev]'
 python -m pip install -r requirements-app.txt
 python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
