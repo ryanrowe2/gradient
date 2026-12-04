@@ -1,0 +1,4 @@
+# Secure resolution input; the installed environment must pass the full vulnerability audit.
+httpx>=0.28.1,<1
+playwright>=1.65.3,<2
+pytest>=9.0.3,<10

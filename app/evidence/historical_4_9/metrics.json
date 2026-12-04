@@ -1,0 +1,211 @@
+{
+  "config": {
+    "digits": [
+      4,
+      9
+    ],
+    "iterations": 10000,
+    "l2": 0,
+    "method": "gd",
+    "protocol": "historical",
+    "record_every": 1,
+    "seed": 2024,
+    "step_size": 0.0001,
+    "test_per_class": 500,
+    "train_per_class": 500
+  },
+  "data": {
+    "bias_index": null,
+    "canonical_mnist_assertion": false,
+    "dataset_sha256": "6fa79764e29482b5274f3e17a3cc19a33bc231ec24c9c23fe6c5181328475a76",
+    "feature_count": 784,
+    "independent_dataset_identity_verified": false,
+    "prepared_split_sha256": "1b75b74d2b17382c61b2528a3972f7038f0494b46b4359e6db9e6bf6b3515ca0",
+    "protocol": "historical",
+    "provenance_note": "Selection reconstructed from supplied full-size arrays, with a computed dataset digest; acquisition route and canonical MNIST identity unverified.",
+    "requested_protocol": "historical",
+    "scaling": "raw_0_255",
+    "selection_protocol_validated": true,
+    "test_class_counts_minus_plus": [
+      500,
+      500
+    ],
+    "test_count": 1000,
+    "test_indices_first_10": [
+      7487,
+      5664,
+      6491,
+      10088,
+      9838,
+      5185,
+      8930,
+      9147,
+      5122,
+      5339
+    ],
+    "train_class_counts_minus_plus": [
+      500,
+      500
+    ],
+    "train_count": 1000,
+    "train_indices_first_10": [
+      48,
+      4045,
+      1401,
+      1850,
+      3125,
+      4158,
+      3827,
+      616,
+      4668,
+      4549
+    ],
+    "train_test_overlap": 0
+  },
+  "environment": {
+    "blas_lapack_config": "{'blas': {'name': 'scipy-openblas', 'found': True, 'version': '0.3.34.106.0', 'detection method': 'pkgconfig', 'include directory': '/opt/_internal/cpython-3.12.13/lib/python3.12/site-packages/scipy_openblas64/include', 'lib directory': '/opt/_internal/cpython-3.12.13/lib/python3.12/site-packages/scipy_openblas64/lib', 'openblas configuration': 'OpenBLAS 0.3.34.106.0  USE64BITINT DYNAMIC_ARCH NO_AFFINITY SkylakeX MAX_THREADS=64', 'pc file directory': '/project/.openblas'}, 'lapack': {'name': 'scipy-openblas', 'found': True, 'version': '0.3.34.106.0', 'detection method': 'pkgconfig', 'include directory': '/opt/_internal/cpython-3.12.13/lib/python3.12/site-packages/scipy_openblas64/include', 'lib directory': '/opt/_internal/cpython-3.12.13/lib/python3.12/site-packages/scipy_openblas64/lib', 'openblas configuration': 'OpenBLAS 0.3.34.106.0  USE64BITINT DYNAMIC_ARCH NO_AFFINITY SkylakeX MAX_THREADS=64', 'pc file directory': '/project/.openblas'}}",
+    "git_executed_sources_tracked": true,
+    "git_revision": "bc5bb830ebbc33a42bac24f56e28b94310cb6842",
+    "git_revision_state": "clean",
+    "machine": "x86_64",
+    "matplotlib": "3.11.2",
+    "numpy": "2.5.4",
+    "python": "3.12.16",
+    "scikit_learn": "1.9.1",
+    "source_fingerprint_scope": "package_scripts_pyproject",
+    "source_sha256": "d64ede604aee6e9568d4d28beb2b087e59d7ea677dc34a6d18eaaf8ab69f7ff3",
+    "system": "Linux"
+  },
+  "evaluation": {
+    "accuracy": 0.957,
+    "accuracy_wilson_95_interval": {
+      "confidence": 0.95,
+      "lower": 0.942580996155916,
+      "method": "Wilson",
+      "upper": 0.9679213465882865
+    },
+    "confusion_rows_true_cols_pred_minus_plus": [
+      [
+        473,
+        27
+      ],
+      [
+        16,
+        484
+      ]
+    ],
+    "confusion_rows_true_cols_pred_minus_plus_ties_if_present": [
+      [
+        473,
+        27
+      ],
+      [
+        16,
+        484
+      ]
+    ],
+    "correct": 957,
+    "count": 1000,
+    "error_rate": 0.043,
+    "error_rate_by_class": {
+      "negative": 0.054,
+      "positive": 0.032
+    },
+    "errors": 43,
+    "errors_by_class": {
+      "negative": 27,
+      "positive": 16
+    },
+    "recall_by_class": {
+      "negative": 0.946,
+      "positive": 0.968
+    },
+    "recall_wilson_95_by_class": {
+      "negative": {
+        "confidence": 0.95,
+        "lower": 0.9225734384893529,
+        "method": "Wilson",
+        "upper": 0.9626256498189425
+      },
+      "positive": {
+        "confidence": 0.95,
+        "lower": 0.9486551309545582,
+        "method": "Wilson",
+        "upper": 0.9802084863734289
+      }
+    },
+    "unclassified_ties": 0
+  },
+  "optimization": {
+    "completed_updates": 10000,
+    "coordinate_selection_total": 0,
+    "coordinate_update_total": 0,
+    "final_training_objective": 0.0002794756565477683,
+    "final_training_unregularized_loss": 0.0002794756565477683,
+    "initial_loss": 0.6931471805599453,
+    "initial_update_count": 0
+  },
+  "report_schema": 2,
+  "source": "unverified_array_input",
+  "training": {
+    "accuracy": 1.0,
+    "accuracy_wilson_95_interval": {
+      "confidence": 0.95,
+      "lower": 0.996173241514445,
+      "method": "Wilson",
+      "upper": 1.0
+    },
+    "confusion_rows_true_cols_pred_minus_plus": [
+      [
+        500,
+        0
+      ],
+      [
+        0,
+        500
+      ]
+    ],
+    "confusion_rows_true_cols_pred_minus_plus_ties_if_present": [
+      [
+        500,
+        0
+      ],
+      [
+        0,
+        500
+      ]
+    ],
+    "correct": 1000,
+    "count": 1000,
+    "error_rate": 0.0,
+    "error_rate_by_class": {
+      "negative": 0.0,
+      "positive": 0.0
+    },
+    "errors": 0,
+    "errors_by_class": {
+      "negative": 0,
+      "positive": 0
+    },
+    "recall_by_class": {
+      "negative": 1.0,
+      "positive": 1.0
+    },
+    "recall_wilson_95_by_class": {
+      "negative": {
+        "confidence": 0.95,
+        "lower": 0.9923756595384479,
+        "method": "Wilson",
+        "upper": 1.0
+      },
+      "positive": {
+        "confidence": 0.95,
+        "lower": 0.9923756595384479,
+        "method": "Wilson",
+        "upper": 1.0
+      }
+    },
+    "unclassified_ties": 0
+  },
+  "user_supplied_source_note_unverified": "unverified_array_input"
+}

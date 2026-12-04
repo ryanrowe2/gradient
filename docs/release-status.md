@@ -1,3 +1,9 @@
+# Proposed Gradient application — local candidate (December 3, 2026)
+
+The original numerical engine and academic evidence are unchanged. The recovered hosted results are 95.7% (historical reconstruction) and 96.3% (official split), with 1,000 evaluation observations per experiment. See [Gradient application](gradient-application.md) for the evidence contract and outstanding publication gates. This candidate is not remotely published or certified. The following release record is the preserved v1.15.1 baseline.
+
+---
+
 # Current release — v1.15.1
 
 Targeted hosted-certification repair of the preserved v1.15.0 publication
