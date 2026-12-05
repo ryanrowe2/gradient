@@ -52,6 +52,14 @@ jobs:
           manifested = {line.split("  ", 1)[1] for line in Path("MANIFEST.sha256").read_text().splitlines()}
           assert tracked == allowed | {"MANIFEST.sha256"} == manifested | {"MANIFEST.sha256"}
           PY
+      - name: Verify committed reference lock offline
+        if: matrix.python-version == '3.13'
+        run: |
+          python -m pip download --only-binary=:all: --require-hashes -d /tmp/reference-wheels -r locks/reference-py313-linux-hashed.txt
+          python -m venv /tmp/reference-venv
+          /tmp/reference-venv/bin/python -m pip install --no-index --find-links /tmp/reference-wheels --require-hashes -r locks/reference-py313-linux-hashed.txt
+          /tmp/reference-venv/bin/python -m pip check
+          /tmp/reference-venv/bin/python -c "import numpy, matplotlib, sklearn, pandas, pytest; assert pytest.__version__ == '9.0.3'"
       - name: Install package and QA requirements
         run: python -m pip install -e '.[dev]'
       - name: Ruff static analysis and formatting

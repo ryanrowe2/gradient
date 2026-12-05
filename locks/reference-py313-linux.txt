@@ -1,3 +1,4 @@
+# Historical environment snapshot; use the current hashed lock for installation.
 # Observed installed dependency graph on Linux / CPython 3.13.5.
 
 # All transitive dependencies of the installed reference environment are pinned.
