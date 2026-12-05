@@ -91,3 +91,23 @@ Visual artifact 15921926428 SHA-256: `c75e59030f9c6bd50b05d5623b78ea37c0188d1817
 | [gradient-mobile-overview.png](../figures/screenshots/gradient-mobile-overview.png) | 390 × 2594 | 169,489 | `e188f39a366c0e10d1a0323cedfc36add199da4e9c95ac31a29f03382f1a5516` |
 | [gradient-research-preview.png](../figures/gradient-research-preview.png) | 2160 × 976 | 129,371 | `5ca9ce931d375cd6c55efa7b4ea5356f2baf7c2804330b12f11d601de7ffe75e` |
 | [synthetic_descent_comparison.png](../figures/synthetic_descent_comparison.png) | 1241 × 782 | 90,435 | `9992c792d2816de4624124273f585b85e82f306b31a9531b7e87ac6dd87092c8` |
+
+## Interactive prediction explanations and optimization inspection
+
+The browser requests a prediction and its selected model’s saved coefficients together. It applies the same raw or normalized input scaling as the NumPy prediction function, multiplies each of the 784 inputs by its coefficient, and adds the intercept when present. The independently reconstructed sum must agree with the API score within floating-point tolerance. Drawing or model changes invalidate the previous explanation. The original prediction endpoint remains authoritative.
+
+The optimization slider selects the same index in all three returned point and loss arrays. Equal-loss contours are interpolated from the returned objective grid, with equal numerical scale on the two parameter axes. Neither feature changes the training algorithms, model artifacts, or API request constraints.
+
+### Interactive revision certification
+
+[Certification run 47497065461](https://github.com/ryanrowe2/mnist-logistic-optimization/actions/runs/47497065461) tested source commit `9935ae865cb28b4c25c250a81f0432bbf8e509a4`. All four applicable jobs passed. Each Python 3.10, 3.12 and 3.13 research job passed 294 tests with one network case deselected; coverage was 86.37%, 86.06% and 86.06%, respectively. The application job passed 96 application tests, the existing research regressions, HTTP integration, strict dependency audits, and the Chromium browser checks. The browser checked contribution-sum parity for both models, keyboard pixel inspection, clearing the explanation, and synchronized losses at updates 0 and 17. All four views passed responsive checks at 1440, 768, 390 and 320 pixels. Chromium 159.0.8154.6 recorded 24 local requests and no console errors, CSP violations or external page requests. The two sample prediction scores were unchanged (−0.5260318532059489 and −0.24980838404524097). No scientific rerun or change to the saved numerical artifacts was required.
+
+Application artifact 15922919073 SHA-256: `4800d82efa40f750e7c96652c42894b32103d6ccf7aef2c5c1717ccf73d21f60`. [Capture reconciliation run 47498743485](https://github.com/ryanrowe2/mnist-logistic-optimization/actions/runs/47498743485) verified the artifact digest and the five exact authorized PNGs against the browser report (SHA-256 `7a7792e13379947fa58dbd6c207c59039e7274931a9f160d0619f692f7d33ad8`). The temporary transfer workflow is excluded from the publication tree. The two existing research figures remain unchanged. The preceding toolchain maintenance and evidence rights records remain applicable.
+
+| File | Dimensions | Bytes | SHA-256 |
+| --- | --- | ---: | --- |
+| [gradient-overview.png](../figures/screenshots/gradient-overview.png) | 1440 × 1500 | 207,383 | `17dfe49761bc527820c0668139cce849df31d29334a11bc96f052fa97c955237` |
+| [gradient-inference.png](../figures/screenshots/gradient-inference.png) | 1440 × 1710 | 204,912 | `3b1e31a6152a58c4140a380d6fe53a724d99f543913e581cd21e91fa1b86df85` |
+| [gradient-optimization.png](../figures/screenshots/gradient-optimization.png) | 1440 × 1433 | 216,420 | `55daa4c86a128aaf669e98b61bb9b3528e780828f53cbaf883a36b1e6871e834` |
+| [gradient-provenance.png](../figures/screenshots/gradient-provenance.png) | 1440 × 1122 | 179,480 | `27cad8e7b82724ee242c7264337fa3bee3c3f162cc0d972d4ed630e63e7deade` |
+| [gradient-mobile-overview.png](../figures/screenshots/gradient-mobile-overview.png) | 390 × 2697 | 183,272 | `9176a1966d721127de9e1621df3c7c2ab424e879a17f6264fc8b52e3c74b9ac5` |

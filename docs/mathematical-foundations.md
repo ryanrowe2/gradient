@@ -59,3 +59,7 @@ The historical helper returned `np.sign(X @ w)`, which outputs **zero** for a ti
 ## Worked classifier score
 
 With normalized pixel values 0.8 and 0.4, weights −1 and +2, and intercept 0.3, the score is (−1)(0.8) + (2)(0.4) + 0.3 = 0.3. The sigmoid of 0.3 is approximately 0.574, so the positive class (digit 9) is selected. This is a two-pixel arithmetic example of the same weighted sum used for all 784 pixels in the official-split model. The sigmoid value describes the model score, not measured calibration.
+
+## Inspecting the weighted sum
+
+The browser displays the contribution of pixel j as its prepared intensity multiplied by its learned coefficient. Adding all negative products, all positive products and the intercept gives the same linear score as the model, up to floating-point rounding. A blank pixel contributes zero even if its learned coefficient is large. The weight map and contribution map therefore answer complementary questions: where the model assigns weight, and which of those weights affect this particular drawing. Their color intensity is scaled separately to the largest absolute value in each map.

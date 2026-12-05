@@ -1,10 +1,10 @@
-# Proposed Gradient application — local candidate (December 3, 2026)
+# Gradient application — publication and research history
 
-The original numerical engine and academic evidence are unchanged. The recovered hosted results are 95.7% (historical reconstruction) and 96.3% (official split), with 1,000 evaluation observations per experiment. See [Gradient application](gradient-application.md) for the evidence contract and outstanding publication gates. This candidate is not remotely published or certified. The following release record is the preserved v1.15.1 baseline.
+The first Gradient application and explainability revision were published through protected main. The latest certified interactive candidate is `9935ae865cb28b4c25c250a81f0432bbf8e509a4` ([CI run 47497065461](https://github.com/ryanrowe2/mnist-logistic-optimization/actions/runs/47497065461)). The numerical engine and academic evidence remain unchanged. The recovered hosted results are 95.7% (historical reconstruction) and 96.3% (official split), with 1,000 evaluation observations per experiment. See the [application guide and certification records](gradient-application.md) for the interactive revision and screenshot provenance. The following v1.15.1 record describes the research package baseline.
 
 ---
 
-# Current release — v1.15.1
+# Research package release — v1.15.1
 
 Targeted hosted-certification repair of the preserved v1.15.0 publication
 (commit `f6b22f0bb40f8b2c10824c9c654644185a215270`).
