@@ -132,7 +132,7 @@ def run(output: Path) -> None:
             page.locator("#lab-summary").get_by_text("50 updates · η 0.05", exact=True).first.wait_for()
             page.locator("#lab-iteration").fill("17")
             assert page.locator("#lab-iteration-value").inner_text() == "17 / 50"
-            observed = page.locator("#lab-summary .metric").evaluate_all("(els) => els.map(e => Number(e.dataset.loss))")
+            observed = page.locator("#lab-summary .metric").evaluate_all("(els) => els.map(e => +e.dataset.loss)")
             assert observed == [trace["losses"][17] for trace in traces]
             checks.append("three real traces, parameter changes and synchronized iteration inspection")
             page.locator('[data-view="evidence"]').click()
