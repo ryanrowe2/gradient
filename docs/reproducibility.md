@@ -7,7 +7,7 @@ The maintained [release status](release-status.md) gives current verification ev
 From the extracted archive root on Python 3.10+ with a suitable package index:
 
 ```bash
-python -m pip install -e '.[dev]'
+python -m pip install -e '.[dev]' 'pytest>=9.0.3,<10'
 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 MPLBACKEND=Agg python -m pytest -p pytest_cov -m 'not network' --cov=mnist_optimization --cov-report=term-missing
 ruff check .
 python scripts/build_release.py --output ../mnist-release.zip
