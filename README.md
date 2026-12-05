@@ -1,29 +1,29 @@
 # Gradient | MNIST Logistic Optimization
 
-**An interactive numerical optimization laboratory powered by from-scratch NumPy logistic regression.**
+**Interactive numerical optimization with logistic regression implemented in NumPy.**
 
-Explore historical and official-split MNIST experiments, draw a 4 or 9 for actual model inference, inspect learned coefficients, and execute three first-order descent methods on a controlled synthetic dataset.
+Explore historical and official-split MNIST experiments, draw a 4 or 9 for model inference, inspect learned coefficients, and execute three first-order descent methods on a controlled synthetic dataset.
 
-My original UC San Diego MATH 173A research and subsequent reconstruction underpin this laboratory. [Attribution and licensing](#attribution-and-licensing) documents the academic and engineering provenance.
+Based on my UC San Diego MATH 173A research from 2024. [Attribution and licensing](#attribution-and-licensing) documents the academic and engineering provenance.
 
-[Quick start](#installation-and-quick-start) · [Experimental evidence](#verified-research-results) · [Original academic report](docs/sources/2024-original-report.pdf)
+[Quick start](#installation-and-quick-start) · [Experimental evidence](#experimental-results) · [Original academic report](docs/sources/2024-original-report.pdf)
 
 ![Gradient research overview: official-split convergence, confusion matrix and learned coefficients](figures/screenshots/gradient-overview.png)
 
-*Authentic browser capture from [certification run 47235659477](https://github.com/ryanrowe2/mnist-logistic-optimization/actions/runs/47235659477), Chromium 159.0.8154.6. The 96.3% result is a recorded held-out MNIST measurement.*
+*MNIST classification results, convergence and learned coefficients.*
 
 ## Application
 
-| Digit laboratory | Optimization laboratory |
+| Digit classification | Optimization explorer |
 |---|---|
-| ![Actual synthetic digit 4 inference](figures/screenshots/gradient-inference.png) | ![Actual three-method synthetic optimization trajectories](figures/screenshots/gradient-optimization.png) |
-| Draw a digit and inspect its 28×28 raster, signed model score and prediction. | Execute three descent geometries, adjust step size and inspect real loss histories. |
+| ![Synthetic digit 4 inference](figures/screenshots/gradient-inference.png) | ![Three-method synthetic optimization trajectories](figures/screenshots/gradient-optimization.png) |
+| Draw a digit and inspect its 28×28 raster, signed model score and prediction. | Execute three descent geometries, adjust step size and inspect loss histories. |
 
-[Scientific provenance screenshot](figures/screenshots/gradient-provenance.png) · [Mobile overview screenshot](figures/screenshots/gradient-mobile-overview.png) · [Measured research figure](figures/gradient-research-preview.png)
+[Experimental methodology](figures/screenshots/gradient-provenance.png) · [Mobile overview screenshot](figures/screenshots/gradient-mobile-overview.png) · [Measured research figure](figures/gradient-research-preview.png)
 
 The model recognizes only 4 and 9. Synthetic presets are interface examples, not MNIST test images or evidence of general accuracy. In the certified run, the official model classified both synthetic presets (4 and 9) as 4; both predictions matched the original NumPy engine. A sigmoid score is not calibrated confidence or an unknown-digit detector. No model weights were adjusted for the demonstration.
 
-## Verified research results
+## Experimental results
 
 | Measurement | Historical reconstruction | Official split |
 |---|---:|---:|
@@ -35,7 +35,7 @@ The model recognizes only 4 and 9. Synthetic presets are interface examples, not
 | 95% Wilson interval | 94.26–96.79% | 94.94–97.30% |
 | Final training objective | 0.000279476 | 0.178636196 |
 
-These are actual results from [hosted scientific certification run 43321505201](https://github.com/ryanrowe2/mnist-logistic-optimization/actions/runs/43321505201), not newly trained results. Gradient verifies the archived arrays and their source fingerprint before serving them. Historical reconstruction and official evaluation have different sampling, scaling, regularization and tie rules; their accuracies are not pooled or claimed as comparative superiority. The original July 18, 2024 report recorded approximately 96% accuracy, with an unrecorded shuffle seed. OpenML dataset 554 was fetched during certification; a computed digest does not authenticate canonical dataset identity.
+Results from [hosted scientific certification run 43321505201](https://github.com/ryanrowe2/mnist-logistic-optimization/actions/runs/43321505201), not newly trained results. Gradient verifies the archived arrays and their source fingerprint before serving them. Historical reconstruction and official evaluation have different sampling, scaling, regularization and tie rules; their accuracies are not pooled or claimed as comparative superiority. The original July 18, 2024 report recorded approximately 96% accuracy, with an unrecorded shuffle seed. OpenML dataset 554 was fetched during certification; a computed digest does not authenticate canonical dataset identity.
 
 ## Algorithms and mathematics
 
@@ -51,7 +51,7 @@ $$\nabla F(w)=-\frac1n X^\top[y\odot\sigma(-y\odot Xw)]+\lambda Pw.$$
 | L∞ steepest descent | $d=\|g\|_1\operatorname{sign}(g)$ |
 | Greedy coordinate | $d=g_{j^*}e_{j^*}$, $j^*=\arg\max_j\lvert g_j\rvert$ |
 
-Stable softplus, sigmoid and checked reductions are implemented directly in NumPy. The interactive synthetic laboratory computes full parameter paths via the existing optimizer; equal update counts do not imply equal computation costs. The recovered full MNIST evidence concerns gradient descent only. See [derivations](docs/mathematical-foundations.md) and [optimization analysis](docs/optimization-analysis.md).
+Stable softplus, sigmoid and checked reductions are implemented directly in NumPy. The optimization explorer computes full parameter paths via the existing optimizer; equal update counts do not imply equal computation costs. The recovered full MNIST evidence concerns gradient descent only. See [derivations](docs/mathematical-foundations.md) and [optimization analysis](docs/optimization-analysis.md).
 
 ## Architecture
 
@@ -68,25 +68,25 @@ No dataset download, database or external service is needed at application start
 
 ## Installation and quick start
 
-From the source checkout, use Python 3.13 for the recommended application setup. Complete application certification used Linux/Python 3.13; the research package declares Python 3.10+. The certified-view data is bundled; no MNIST download is required for the local application.
+Use Python 3.13 from the source checkout. The application has been tested on Linux; the research package supports Python 3.10+. The experiment data is bundled, so no MNIST download is required.
 
 Create and activate a virtual environment using the commands for your shell.
 
-Linux (certified application environment) or macOS (shell syntax only), with Python 3.13 installed:
+Linux or macOS (Python 3.13):
 
 ```bash
 python3.13 -m venv .venv
 source .venv/bin/activate
 ```
 
-Windows PowerShell (shell syntax only), with Python 3.13 and the Python launcher installed:
+Windows PowerShell (Python 3.13):
 
 ```powershell
 py -3.13 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 ```
 
-The macOS and Windows activation examples do not establish full application certification on those platforms. With the environment activated, install and launch from the repository root:
+Full application testing covers Linux. With the environment activated, install and launch from the repository root:
 
 ```bash
 python -m pip install -e '.[dev]'
@@ -94,7 +94,7 @@ python -m pip install -r requirements-app.txt
 python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-Open http://127.0.0.1:8000 in a browser. Run from the source checkout, not the research-only wheel. The application requirements are resolution inputs, not an exact lock. The [certification artifact](https://github.com/ryanrowe2/mnist-logistic-optimization/actions/runs/47235659477/artifacts/15788367696) records the exact hashed Linux/Python 3.13 build and application environments, valid for that run and available only while GitHub retains the artifact. The [published certification record](docs/gradient-application.md) preserves the recorded results and provenance. Re-resolve and audit dependencies for new installations; run this application locally, not as a public service. Browser tooling is only needed for testing, not normal application startup.
+Open http://127.0.0.1:8000 in a browser. Run from the source checkout, not the research-only wheel. The application requirements are resolution inputs, not an exact lock. The [recorded test environment](https://github.com/ryanrowe2/mnist-logistic-optimization/actions/runs/47235659477/artifacts/15788367696) contains the exact historical dependency locks, subject to artifact retention. See [application documentation](docs/gradient-application.md) for reproducibility details. Re-resolve and audit dependencies for new installations; run this application locally, not as a public service. Browser tooling is only needed for testing, not normal application startup.
 
 ## Research reproduction
 
@@ -105,7 +105,7 @@ python scripts/verify_real_mnist.py --output-root results/full_real_validation
 python scripts/tune_optimizers.py --protocol official --output results/train_only_tuning
 ```
 
-Live OpenML reproduction requires network access and a fresh output directory; it is not required for Gradient's certified-view data. The historical configuration uses raw pixels and class-order slices; official evaluation uses the official partition, fixed /255 scaling and an unpenalized intercept. Read [evaluation methodology](docs/evaluation-methodology.md), [original experiment reconstruction](docs/original-experiment.md), [limitations](docs/limitations.md), and [reproducibility](docs/reproducibility.md).
+Live OpenML reproduction requires network access and a fresh output directory; it is not required for Gradient's bundled data. The historical configuration uses raw pixels and class-order slices; official evaluation uses the official partition, fixed /255 scaling and an unpenalized intercept. Read [evaluation methodology](docs/evaluation-methodology.md), [original experiment reconstruction](docs/original-experiment.md), [limitations](docs/limitations.md), and [reproducibility](docs/reproducibility.md).
 
 ## Engineering verification
 
@@ -117,9 +117,9 @@ Live OpenML reproduction requires network access and a fresh output directory; i
 | Locked application environment | 294 research tests, 96 application tests and nine live HTTP groups passed |
 | Dependencies | Eight build and 47 application wheel entries independently validated; offline installation, pip check and both installed Python audits passed with no known vulnerabilities reported |
 | Chromium | Seven browser check groups, four views at 1440/768/390/320 px, no horizontal overflow, console errors, CSP violations or external browser requests |
-| Visual evidence | Eight authentic screenshots verified by SHA-256; five owner-approved for publication |
+| Visual evidence | Eight browser captures verified by SHA-256 |
 
-The original computational package, research scripts, tests and academic report remain unchanged. The official Playwright 1.65.3 source build passed the original strict wheel validator; its separate Node.js 26.14.0 runtime and Chromium 159.0.8154.6 were exercised by the hosted browser tests. Native security clearance is **not** implied by these historical results: an upstream Node security release was announced for on or after December 9, 2026, and later Chromium source tags contain memory-safety fixes absent from the tested upstream tag. These native tools were used only for isolated browser testing, are not shipped with Gradient, and are not needed for ordinary local use. No material delivered-application security defect or compromise of the historical evidence has been established. Use a current, supported browser for local use; review and update the test toolchain when applicable security fixes are published. The owner accepted the residual test-infrastructure risk on December 3, 2026; comprehensive native security clearance is not claimed. See [application and certification record](docs/gradient-application.md) and [research release status](docs/release-status.md).
+The computational package, original regression tests and academic report are preserved. The historical browser certification used an isolated source-built Playwright toolchain. See the [application certification and native-toolchain security record](docs/gradient-application.md) and [release status](docs/release-status.md) for the accepted residual risk and maintenance requirements.
 
 ```bash
 # From an independently verified, audited application environment:
@@ -131,7 +131,7 @@ python scripts/build_release.py --output ../mnist-logistic-optimization-release.
 python scripts/verify_release.py ../mnist-logistic-optimization-release.zip
 ```
 
-For browser certification use the pinned official-source workflow in `.github/workflows/ci.yml`, with a separately authenticated external Node runtime and recorded Chromium version; review applicable native advisories before new certification runs. Do not substitute the rejected binary wheel or bypass the validator. The screenshots above document the historical successful run, not a fresh certification of the documentation-only release candidate.
+For browser certification use the pinned official-source workflow in `.github/workflows/ci.yml`, with a separately authenticated external Node runtime and recorded Chromium version; review applicable native advisories before new certification runs. Do not substitute the rejected binary wheel or bypass the validator. See [capture provenance](docs/gradient-application.md) for the current screenshots.
 
 ## Repository navigation
 

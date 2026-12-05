@@ -116,7 +116,7 @@ def run(output: Path) -> None:
             page.locator("#lab-summary").get_by_text("50 updates · η 0.05", exact=True).first.wait_for()
             checks.append("three real traces and parameter changes")
             page.locator('[data-view="evidence"]').click()
-            page.locator("#provenance").get_by_text("Archived research evidence").wait_for()
+            page.locator("#provenance").get_by_text("Experiment records").wait_for()
             assert "canonical identity unverified" in page.locator("#provenance").inner_text()
             page.screenshot(path=output / "gradient-provenance.png", full_page=True)
             checks.append("provenance view")
