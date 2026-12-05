@@ -1,6 +1,6 @@
 # Gradient application — publication and research history
 
-The first Gradient application and explainability revision were published through protected main. The latest certified interactive candidate is `9935ae865cb28b4c25c250a81f0432bbf8e509a4` ([CI run 47497065461](https://github.com/ryanrowe2/mnist-logistic-optimization/actions/runs/47497065461)). The numerical engine and academic evidence remain unchanged. The recovered hosted results are 95.7% (historical reconstruction) and 96.3% (official split), with 1,000 evaluation observations per experiment. See the [application guide and certification records](gradient-application.md) for the interactive revision and screenshot provenance. The following v1.15.1 record describes the research package baseline.
+The first Gradient application and explainability revision were published through protected main. The latest certified interactive candidate is `9935ae865cb28b4c25c250a81f0432bbf8e509a4` ([CI run 47497065461](https://github.com/ryanrowe2/gradient/actions/runs/47497065461)). The numerical engine and academic evidence remain unchanged. The recovered hosted results are 95.7% (historical reconstruction) and 96.3% (official split), with 1,000 evaluation observations per experiment. See the [application guide and certification records](gradient-application.md) for the interactive revision and screenshot provenance. The following v1.15.1 record describes the research package baseline.
 
 ---
 
@@ -26,12 +26,12 @@ the authentic Python 3.13/Linux wheelhouse passed validation, hash-locked offlin
 installation and package imports. Its 27 wheels match the SHA-256 hashes in
 [`reference-py313-linux-hashed.txt`](../locks/reference-py313-linux-hashed.txt).
 
-[Full certification workflow and experiment artifacts](https://github.com/ryanrowe2/mnist-logistic-optimization/actions/runs/43321505201)
+[Full certification workflow and experiment artifacts](https://github.com/ryanrowe2/gradient/actions/runs/43321505201)
 record the 10,000-update historical and 2,000-update official-split executions.
 The generated `full_real_mnist_summary.json`, numeric predictions, metrics,
 figures and completion inventories are the measurement record. The delivered
 closure report records their independently checked values and final run outcome.
-[PR #1](https://github.com/ryanrowe2/mnist-logistic-optimization/pull/1) preserves
+[PR #1](https://github.com/ryanrowe2/gradient/pull/1) preserves
 the complete targeted repair and final protected CI evidence. The original 2024 rounded 96% result remains historical evidence.
 
 ---

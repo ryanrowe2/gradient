@@ -101,7 +101,7 @@ The drawing tool uses these saved model weights. Its sigmoid score describes the
 
 [View the experiment summary figure](figures/gradient-research-preview.png).
 
-The results come from the [recorded research run](https://github.com/ryanrowe2/mnist-logistic-optimization/actions/runs/43321505201). The original report recorded about 96% accuracy. The archived experiment validates the sample selection protocol; canonical dataset identity was not independently authenticated. [Evaluation methodology](docs/evaluation-methodology.md) explains sampling and uncertainty.
+The results come from the [recorded research run](https://github.com/ryanrowe2/gradient/actions/runs/43321505201). The original report recorded about 96% accuracy. The archived experiment validates the sample selection protocol; canonical dataset identity was not independently authenticated. [Evaluation methodology](docs/evaluation-methodology.md) explains sampling and uncertainty.
 
 ![Research methodology comparing sample selection, preprocessing, training and evaluation](figures/screenshots/gradient-provenance.png)
 
