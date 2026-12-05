@@ -28,7 +28,7 @@ The historical code labels the L1-direction routine “coordinate descent.” He
 
 ## Two-feature experiment
 
-The checked-in [`figures/synthetic_descent_comparison.png`](../figures/synthetic_descent_comparison.png) and [`results/synthetic_validation.json`](../results/synthetic_validation.json) come from `scripts/generate_synthetic_validation.py` applied to a small, explicitly documented **synthetic two-feature** binary dataset. All three methods start at zero with step size 0.02 for 250 updates. The final losses are 0.12690 (Euclidean), 0.12431 (L∞), and 0.14530 (greedy coordinate). The example shows how geometry affects the path and the loss on generated data, rather than comparing digit-classification accuracy.
+The checked-in [`figures/synthetic_descent_comparison.png`](../figures/synthetic_descent_comparison.png) and [`results/synthetic_validation.json`](../results/synthetic_validation.json) come from `scripts/generate_synthetic_validation.py` applied to a small, explicitly documented **synthetic two-feature** binary dataset. All three methods start at zero with step size 0.02 for 250 updates. The initial gradient is approximately (−0.83333, −0.52083). The first updated weight pairs are (0.01667, 0.01042) for Euclidean descent, (0.02708, 0.02708) for L∞ descent and (0.01667, 0) for greedy coordinate descent. The figure labels these methods gd, linf and coordinate. The final losses are 0.12690 (Euclidean), 0.12431 (L∞), and 0.14530 (greedy coordinate). The example shows how geometry affects the path and the loss on generated data, rather than comparing digit-classification accuracy.
 
 ## Correct experimental comparisons on MNIST
 

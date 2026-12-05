@@ -1,14 +1,14 @@
 # Gradient | MNIST Logistic Optimization
 
-**Handwritten digit recognition and the mathematics behind learning a classifier.**
+**Handwritten digit classification with logistic regression and numerical optimization.**
 
-Gradient is an interactive numerical optimization laboratory built with Python, NumPy and FastAPI. Research scripts train logistic regression models, and the browser lets you explore their results: inspect training loss, see which pixels influence predictions, draw a 4 or 9, and compare three optimization methods on a two-feature dataset.
+Gradient is a browser-based application built with Python, NumPy and FastAPI. The research scripts train a classifier to recognize handwritten 4s and 9s. In the application, you can draw a digit, inspect the learned pixel weights and predictions, and compare three ways to reduce logistic loss.
 
 The project grew out of my 2024 numerical optimization coursework at UC San Diego.
 
 [Quick start](#installation-and-quick-start) · [Results](#experimental-results) · [Mathematics](#how-the-model-learns) · [Original report](docs/sources/2024-original-report.pdf)
 
-![Training loss, classification results and learned pixel weights](figures/gradient-research-preview.png)
+![Gradient overview: 96.3% evaluation accuracy, training objective, confusion matrix and learned pixel weights](figures/screenshots/gradient-overview.png)
 
 ## Explore Gradient
 
@@ -18,6 +18,12 @@ The project grew out of my 2024 numerical optimization coursework at UC San Dieg
 | Digit classification | Draw a 4 or 9, see the 28 × 28 pixel input and inspect the trained model's score and prediction. |
 | Optimization explorer | Change the step size and number of updates, then watch three algorithms move through a two-dimensional loss landscape. |
 | Research methodology | Follow how images were selected, prepared, used for training and evaluated. |
+
+| Digit classification | Optimization explorer |
+|---|---|
+| ![Draw and classify a handwritten digit](figures/screenshots/gradient-inference.png) | ![Compare the optimization paths and loss histories](figures/screenshots/gradient-optimization.png) |
+
+[Research methodology view](figures/screenshots/gradient-provenance.png) · [Mobile overview](figures/screenshots/gradient-mobile-overview.png)
 
 ## How the model learns
 
@@ -41,7 +47,9 @@ Here the intercept is included in the augmented vector when present; P leaves it
 
 $$\nabla F(w)=-\frac1n X^\top[y\odot\sigma(-y\odot Xw)]+\lambda Pw.$$
 
-Starting with zero weights, the optimizer repeatedly updates them to reduce loss. NumPy implements the objective, gradient, sigmoid and update rules directly, using numerically stable formulas.
+A correctly classified image has a positive signed margin, which contributes less loss as the margin grows. An incorrect prediction contributes more loss. With all weights at zero and no penalty, the mean loss is log(2), approximately 0.693.
+
+The optimizer starts at zero and repeatedly updates the weights to reduce the objective. Scaling pixels to [0, 1] puts them on a consistent numerical range; L2 regularization discourages large pixel weights. The intercept allows the decision boundary to shift. NumPy computes the objective, gradient, sigmoid and update rules directly. In particular, `np.logaddexp` avoids the overflow that can occur when evaluating exponentials in logistic loss.
 
 ### Three ways to move downhill
 
@@ -57,9 +65,11 @@ For gradient g = (−3, −1), starting weights (0, 0) and step size 0.1:
 
 Euclidean descent follows the negative gradient. L∞ descent moves each nonzero-gradient coordinate by the same magnitude. Greedy coordinate descent changes one weight at a time. Their geometry changes both the paths and the effective size of each update.
 
-![Loss histories for the three methods on a two-feature example](figures/synthetic_descent_comparison.png)
+In the application's default example, the gradient at zero is approximately (−0.83333, −0.52083). With step size 0.02, the first update moves Euclidean descent to (0.01667, 0.01042), L∞ descent to (0.02708, 0.02708), and greedy coordinate descent to (0.01667, 0). The three methods begin at the same loss, approximately 0.69315.
 
-At 250 updates and step size 0.02, the recorded example finishes at losses of 0.12690, 0.12431 and 0.14530 respectively. Changing the step size changes this comparison. This small generated dataset illustrates optimizer behavior; the MNIST results below were obtained using Euclidean gradient descent.
+After 250 updates, their losses are 0.12690, 0.12431 and 0.14530, respectively. Changing the step size changes this comparison. This generated dataset illustrates optimizer behavior; the MNIST results below were obtained using Euclidean gradient descent.
+
+[Loss comparison figure](figures/synthetic_descent_comparison.png) (gd = Euclidean, linf = L∞, coordinate = greedy coordinate).
 
 [Mathematical foundations](docs/mathematical-foundations.md) · [Optimization analysis](docs/optimization-analysis.md)
 
@@ -81,29 +91,48 @@ The official-split experiment correctly classified 486 of 500 fours and 477 of 5
 
 The original setup used raw pixel values and no intercept or regularization. The official-split setup uses normalized pixels, an intercept, and L2 regularization. Their objectives have different scales and penalties, so the final objective values and accuracies describe each experiment rather than isolate the effect of one design choice.
 
-The drawing tool uses these saved model weights. Its two built-in drawings are hand-designed examples; the recorded official-split model predicts 4 for both. Try different handwriting to explore how a linear pixel classifier responds to stroke shape and placement. Its sigmoid score is a model output, not a calibrated probability of being correct.
+The drawing tool uses these saved model weights. The two built-in drawings are simple examples of handwriting. In the official-split model, the sample 4 has score −0.52603, while the sample 9 has score −0.24981. Both are classified as 4. The second example shows how a linear pixel classifier can misread an unfamiliar stroke pattern even when it performs well on the evaluation set. The sigmoid score is a model output, not a calibrated probability of being correct.
+
+[View the experiment summary figure](figures/gradient-research-preview.png).
 
 The results come from the [recorded research run](https://github.com/ryanrowe2/mnist-logistic-optimization/actions/runs/43321505201). The original report recorded about 96% accuracy. [Evaluation methodology](docs/evaluation-methodology.md) explains sampling, uncertainty and dataset provenance.
 
 ## Architecture
 
+**Training and evaluation**
+
 ```mermaid
 flowchart LR
-  A[MNIST 4 and 9 images] --> B[Prepare training and evaluation samples]
-  B --> C[NumPy logistic regression]
-  C --> D[Saved weights and experiment results]
-  D --> E[FastAPI]
-  F[Browser drawing: 784 pixels] --> E
-  E --> G[NumPy prediction]
-  D --> G
-  G --> H[Score and predicted digit]
-  I[Two-feature dataset] --> J[NumPy optimizer]
-  E --> J
-  J --> K[Loss values and weight paths]
-  E --> L[Charts and pixel weights]
+    A[MNIST 4 and 9 images] --> B[Training samples]
+    A --> C[Evaluation samples]
+    B --> D[NumPy training]
+    D --> E[Learned weights and loss history]
+    C --> F[Classify evaluation images]
+    E --> F
+    F --> G[Accuracy and confusion matrix]
+    E --> H[Saved experiment results]
+    G --> H
 ```
 
-Research scripts prepare the datasets and train models; the local application reads the saved results. The browser handles drawing, visualization and controls, while FastAPI calls the NumPy engine for predictions and optimizer traces. Keeping those calculations in one engine makes the interactive demonstrations consistent with the research implementation.
+**Local application**
+
+```mermaid
+flowchart LR
+    A[Browser controls] --> B[FastAPI]
+    C[Saved experiment results] --> B
+    B --> D[NumPy classifier]
+    B --> E[NumPy optimizer]
+    F[Two-feature dataset] --> E
+    C --> D
+    D --> G[Prediction and score]
+    E --> H[Weight paths and loss history]
+    B --> I[Overview charts and weights]
+    G --> J[Browser displays]
+    H --> J
+    I --> J
+```
+
+The research scripts train the model and evaluate it on separate images. The local application loads the resulting weights and metrics. The browser handles drawing and visualization, while FastAPI calls the same NumPy engine used by the research scripts for predictions and optimization paths. This keeps the mathematical implementation in one place.
 
 ## Installation and quick start
 

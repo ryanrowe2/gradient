@@ -70,6 +70,24 @@ Visual artifact 15913372959 SHA-256: `ce619973df03b17c0f89ef9eb5cf3855867bc394d4
 | [gradient-research-preview.png](../figures/gradient-research-preview.png) | 2160 × 976 | 131,884 | `4fe42e5d2838bbb6e8737507d4a095da5df7043925eb596370435ecf6f3dfb21` |
 | [synthetic_descent_comparison.png](../figures/synthetic_descent_comparison.png) | 1241 × 782 | 90,633 | `32bbb611c7353dd093f6f2cf4760148148063ec53c1f243a788a5dca251460e3` |
 
-## Presentation candidate
+## Explainability revision — December 4, 2026 (Pacific time)
 
-The interface now explains the relationship between pixel weights, classifier scores, training loss and the three optimization directions. The methodology view leads with sample selection, training and evaluation; detailed experiment records remain available in an expandable section. The preceding certification and screenshot hashes refer to the earlier published version. Refresh the five application captures and record their actual new certification identities before publishing this revision.
+The revised interface explains pixel weights, the classification score, the confusion matrix, the training objective and all three optimization directions. The research methodology view describes sample selection, training and evaluation; detailed source and experiment records remain available in an expandable section.
+
+[Certification run 47494097211](https://github.com/ryanrowe2/mnist-logistic-optimization/actions/runs/47494097211) tested source commit `451e3ad4aa34f6d022e5c8080a719af13e2f07f4`. All four applicable jobs passed. Each Python 3.10, 3.12 and 3.13 research job passed 294 tests with one network case deselected; coverage was 86.37%, 86.06% and 86.06%, respectively. The locked application job passed 294 research tests, 96 application tests, nine live HTTP check groups and both strict Python dependency audits. Chromium 159.0.8154.6 passed all seven browser check groups, covering four views at 1440, 768, 390 and 320 pixels, with 20 local requests and no console errors, CSP violations or external page requests. Both built-in drawings were classified as 4 by the official-split model, with scores −0.5260318532059489 and −0.24980838404524097, exactly matching the prior engine outputs.
+
+Application artifact 15921693878 SHA-256: `3efd4bdec8187f2c785728a5c9268356059a0708b3c7aa9a2e57553e306e5f25`.
+
+[Visual reconciliation run 47494245591](https://github.com/ryanrowe2/mnist-logistic-optimization/actions/runs/47494245591) used the certified run's exact audited wheelhouse. The measured figure was rendered from the saved arrays with a revised weight legend and title. The original two-feature generation script ran unchanged, with a presentation-only title substitution at render time. All discrete quantities matched the archived result; final weights and objectives matched at absolute and relative tolerance 1e-12. The finite-difference gradient error was 4.123867913818913e-11 in NumPy 2.5.5. The original numerical record and scientific source fingerprint `d64ede604aee6e9568d4d28beb2b087e59d7ea677dc34a6d18eaaf8ab69f7ff3` remain unchanged. The five approved application PNGs and both figures were independently inspected and rehashed against their transferred Git blob identities. The prior native-toolchain maintenance and residual-risk records remain applicable.
+
+Visual artifact 15921926428 SHA-256: `c75e59030f9c6bd50b05d5623b78ea37c0188d18177b4cc7c517717f8e29d69e`. Browser evidence JSON SHA-256: `c7ee9dbc2342f3bba603aa56e892f3c0ffa3a48a7c1c7798c7d8437d3ea22abe`.
+
+| File | Dimensions | Bytes | SHA-256 |
+| --- | --- | ---: | --- |
+| [gradient-overview.png](../figures/screenshots/gradient-overview.png) | 1440 × 1401 | 191,093 | `3d89e517ba7721747884341630bb9b2572fd07f4ef8a5944550b859f0cfa0b71` |
+| [gradient-inference.png](../figures/screenshots/gradient-inference.png) | 1440 × 1120 | 151,357 | `a74e338269ab9c4e5234934ce0540803ce32603882967df920700abe35f83b61` |
+| [gradient-optimization.png](../figures/screenshots/gradient-optimization.png) | 1440 × 1243 | 186,965 | `b006cfdc71ab144324fee0a906bcedfb43bed63217238d2b56ff2e7e5bebcb25` |
+| [gradient-provenance.png](../figures/screenshots/gradient-provenance.png) | 1440 × 1100 | 150,335 | `04f336e2dca457bc988dff7df660b24cacbe8cbb11ff0e623bca02e17f834612` |
+| [gradient-mobile-overview.png](../figures/screenshots/gradient-mobile-overview.png) | 390 × 2594 | 169,489 | `e188f39a366c0e10d1a0323cedfc36add199da4e9c95ac31a29f03382f1a5516` |
+| [gradient-research-preview.png](../figures/gradient-research-preview.png) | 2160 × 976 | 129,371 | `5ca9ce931d375cd6c55efa7b4ea5356f2baf7c2804330b12f11d601de7ffe75e` |
+| [synthetic_descent_comparison.png](../figures/synthetic_descent_comparison.png) | 1241 × 782 | 90,435 | `9992c792d2816de4624124273f585b85e82f306b31a9531b7e87ac6dd87092c8` |
