@@ -17,7 +17,7 @@ parser.add_argument("--output", type=Path, required=True)
 OUT = parser.parse_args().output
 report, arr = experiment("official_4_9")
 fig = plt.figure(figsize=(13.5, 6.1), dpi=160, facecolor="#0d121d")
-fig.text(0.04, 0.93, "Gradient  /  Verified research evidence", fontsize=22, color="#eaf0f8", fontweight="semibold")
+fig.text(0.04, 0.93, "Gradient  /  MNIST classification results", fontsize=22, color="#eaf0f8", fontweight="semibold")
 fig.text(
     0.04,
     0.865,
@@ -28,8 +28,7 @@ fig.text(
 fig.text(
     0.04,
     0.04,
-    "Measured archive: GitHub Actions 43321505201  |  Original NumPy model  |  "
-    "Research visualization, not a UI screenshot",
+    "Measured archive: GitHub Actions 43321505201  |  Original NumPy model",
     fontsize=10,
     color="#a3b2c7",
 )
