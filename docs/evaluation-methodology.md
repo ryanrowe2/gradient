@@ -1,4 +1,6 @@
-# Data, validation methodology, and uncertainty
+# Data, evaluation methodology, and uncertainty
+
+The research compares two ways to train and evaluate a 4-versus-9 classifier. Both use balanced class samples and disjoint training and evaluation rows. The 2024 reconstruction follows the original class-order sampling; the official-split experiment draws from MNIST's separate training and test partitions. The second setup also normalizes pixels, adds an intercept and regularizes the learned pixel weights. The two protocols answer related but different experimental questions, so their results are reported separately.
 
 ## Dataset identity
 
@@ -22,7 +24,7 @@ Default config: 2,000 samples per class for training, 500 per class for final ev
 
 When `n=1000` evaluation examples and a measured accuracy is near 96%, binomial sampling variability alone gives an approximate standard error \(\sqrt{0.96\times0.04/1000}\approx0.0062\), or 0.62 percentage points, assuming independent representative samples. A simple normal 95% interval would be approximately 94.8% to 97.2%; actual interval construction and dependence/selection may differ. **This is uncertainty arithmetic, not a newly measured confidence interval for a rerun.** Further, the historical 4% error was printed with only two decimals.
 
-## Interpretation caveats
+## Reading the results
 
 Balanced per-class subsets measure conditional performance for the two selected classes; they do not establish ten-digit MNIST performance or deployed class distributions. The original dataset order and class-specific consecutiveness may produce selection effects. Zero training error after 10,000 updates cannot establish robust generalization. For the **historical** protocol, prediction uses the original `np.sign` with a zero tie counted as an unclassified error and a third confusion column when needed. For **official** evaluation, an exact-zero score maps to +1.
 

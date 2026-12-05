@@ -55,3 +55,7 @@ The Hessian is positive semidefinite, so \(F\) is convex. With L2 penalty, the H
 ## 5. Decision ties
 
 The historical helper returned `np.sign(X @ w)`, which outputs **zero** for a tie; zero is neither of its valid labels. Historical protocol evaluates `np.sign` exactly, treating zero predictions as unclassified errors and recording a third confusion column if such ties occur. The improved official-split protocol instead assigns +1 at exact ties. Both rules are covered by tests and leave the logistic objective unchanged.
+
+## Worked classifier score
+
+With normalized pixel values 0.8 and 0.4, weights −1 and +2, and intercept 0.3, the score is (−1)(0.8) + (2)(0.4) + 0.3 = 0.3. The sigmoid of 0.3 is approximately 0.574, so the positive class (digit 9) is selected. This is a two-pixel arithmetic example of the same weighted sum used for all 784 pixels in the official-split model. The sigmoid value describes the model score, not measured calibration.
