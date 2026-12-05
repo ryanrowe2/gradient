@@ -3,7 +3,6 @@
   "project": "mnist-logistic-optimization",
   "files": [
     ".github/workflows/ci.yml",
-    ".github/workflows/reconcile-gradient-interactive.yml",
     ".gitignore",
     "ATTRIBUTION.md",
     "LICENSE",

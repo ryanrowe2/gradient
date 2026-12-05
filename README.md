@@ -15,13 +15,9 @@ The project grew out of my 2024 numerical optimization coursework at UC San Dieg
 | View | What you can learn |
 |---|---|
 | Overview | Follow training loss, compare two experimental setups, and read the confusion matrix and pixel-weight map. |
-| Digit classification | Draw a 4 or 9, see the 28 × 28 pixel input and inspect the trained model's score and prediction. |
-| Optimization explorer | Change the step size and number of updates, then watch three algorithms move through a two-dimensional loss landscape. |
+| Digit classification | Draw a 4 or 9, then inspect the pixels, learned weights and contributions behind its prediction. |
+| Optimization explorer | Follow three descent methods through a shared loss landscape, one update at a time. |
 | Research methodology | Follow how images were selected, prepared, used for training and evaluated. |
-
-| Digit classification | Optimization explorer |
-|---|---|
-| ![Draw and classify a handwritten digit](figures/screenshots/gradient-inference.png) | ![Compare the optimization paths and loss histories](figures/screenshots/gradient-optimization.png) |
 
 [Research methodology view](figures/screenshots/gradient-provenance.png) · [Mobile overview](figures/screenshots/gradient-mobile-overview.png)
 
@@ -30,6 +26,8 @@ The project grew out of my 2024 numerical optimization coursework at UC San Dieg
 Draw a digit and select **Classify digit**. The drawing is cropped, centered and resized to a 28 × 28 raster. For the official-split model, a pixel intensity of 204 becomes 0.8 after division by 255. Each prepared pixel is multiplied by its corresponding weight. Blue contributions pull the score toward 4; amber contributions pull it toward 9. The input, coefficients and elementwise products appear side by side; select a pixel to inspect its contribution. The interface adds the negative and positive products and the intercept to reconstruct the model score.
 
 The sample 4 has score −0.52603 (sigmoid 0.37144). Its negative total is why the model predicts 4. The sample 9 has score −0.24981 and is also classified as 4, illustrating how stroke position and shape affect a linear classifier. Neither drawing is an evaluation image.
+
+![Digit classification with input pixels, learned coefficients, signed pixel contributions and the reconstructed score](figures/screenshots/gradient-inference.png)
 
 ## How the model learns
 
@@ -75,6 +73,8 @@ In the application's default example, the gradient at zero is approximately (−
 
 After 250 updates, their losses are 0.12690, 0.12431 and 0.14530, respectively. Changing the step size changes this comparison. This generated dataset illustrates optimizer behavior; the MNIST results below were obtained using Euclidean gradient descent.
 
+![Optimization paths, loss contours and synchronized iteration inspection](figures/screenshots/gradient-optimization.png)
+
 [Loss comparison figure](figures/synthetic_descent_comparison.png) (gd = Euclidean, linf = L∞, coordinate = greedy coordinate).
 
 [Mathematical foundations](docs/mathematical-foundations.md) · [Optimization analysis](docs/optimization-analysis.md)
@@ -101,7 +101,9 @@ The drawing tool uses these saved model weights. Its sigmoid score describes the
 
 [View the experiment summary figure](figures/gradient-research-preview.png).
 
-The results come from the [recorded research run](https://github.com/ryanrowe2/mnist-logistic-optimization/actions/runs/43321505201). The original report recorded about 96% accuracy. [Evaluation methodology](docs/evaluation-methodology.md) explains sampling, uncertainty and dataset provenance.
+The results come from the [recorded research run](https://github.com/ryanrowe2/mnist-logistic-optimization/actions/runs/43321505201). The original report recorded about 96% accuracy. The archived experiment validates the sample selection protocol; canonical dataset identity was not independently authenticated. [Evaluation methodology](docs/evaluation-methodology.md) explains sampling and uncertainty.
+
+![Research methodology comparing sample selection, preprocessing, training and evaluation](figures/screenshots/gradient-provenance.png)
 
 ## Architecture
 
@@ -131,8 +133,9 @@ flowchart LR
     F[Two-feature dataset] --> E
     C --> D
     D --> G[Prediction and score]
-    C --> K[Pixel coefficients]
-    K --> L[Browser contribution map]
+    C --> K[Saved pixel coefficients]
+    K --> B
+    B --> L[Browser contribution map]
     A --> L
     G --> L
     L --> J
@@ -143,7 +146,7 @@ flowchart LR
     I --> J
 ```
 
-The research scripts train the model and evaluate it on separate images. The local application loads the resulting weights and metrics. The browser handles drawing and visualization, while FastAPI calls the same NumPy engine used by the research scripts for predictions and optimization paths. This keeps the mathematical implementation in one place.
+The research scripts train the model and evaluate it on separate images. The local application loads the resulting weights and metrics. FastAPI exposes the saved coefficients and calls the same NumPy engine used by the research scripts for predictions and optimization paths. The browser uses those coefficients to explain each prediction, checks its reconstructed sum against the API score, and synchronizes both optimization charts with the returned traces.
 
 ## Installation and quick start
 

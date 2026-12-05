@@ -56,3 +56,7 @@ authentication signature. Its validator rejects duplicate JSON object keys
 files and directories, and mismatched file digests. The training and test
 metrics can be recomputed from the stored `y_train`, `y_pred_train`, `y_test`,
 and `y_pred_test` arrays, without reacquiring MNIST.
+
+## Reading the overview
+
+The official-split model correctly classifies 486 of 500 fours and 477 of 500 nines, giving 96.3% accuracy over 1,000 evaluation images. Its regularized objective decreases from 0.6931471806 to 0.1786361959, or about 74.2%. This percentage measures reduction in the training objective, not improvement in classification accuracy. The methodology view displays the two training configurations alongside one another so the sample sizes, scaling, regularization and update counts can be read together.
