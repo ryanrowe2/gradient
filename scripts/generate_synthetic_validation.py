@@ -71,7 +71,7 @@ def main() -> int:
     ax.set(
         xlabel="Completed updates",
         ylabel="Mean logistic loss",
-        title="Synthetic two-feature logistic loss",
+        title="Synthetic 2-feature logistic loss (NOT MNIST)",
     )
     ax.grid(alpha=0.25)
     ax.legend(title="NumPy direction")
