@@ -52,8 +52,16 @@ jobs:
           manifested = {line.split("  ", 1)[1] for line in Path("MANIFEST.sha256").read_text().splitlines()}
           assert tracked == allowed | {"MANIFEST.sha256"} == manifested | {"MANIFEST.sha256"}
           PY
+      - name: Verify committed reference lock offline
+        if: matrix.python-version == '3.13'
+        run: |
+          python -m pip download --only-binary=:all: --require-hashes -d /tmp/reference-wheels -r locks/reference-py313-linux-hashed.txt
+          python -m venv /tmp/reference-venv
+          /tmp/reference-venv/bin/python -m pip install --no-index --find-links /tmp/reference-wheels --require-hashes -r locks/reference-py313-linux-hashed.txt
+          /tmp/reference-venv/bin/python -m pip check
+          /tmp/reference-venv/bin/python -c "import numpy, matplotlib, sklearn, pandas, pytest; assert pytest.__version__ == '9.0.3'"
       - name: Install package and QA requirements
-        run: python -m pip install -e '.[dev]'
+        run: python -m pip install -e '.[dev]' 'pytest>=9.0.3,<10'
       - name: Ruff static analysis and formatting
         run: |
           ruff check .
@@ -188,7 +196,7 @@ jobs:
         with:
           python-version: '3.12'
           cache: pip
-      - run: python -m pip install -e '.[dev]'
+      - run: python -m pip install -e '.[dev]' 'pytest>=9.0.3,<10'
       - name: Live source and end-to-end evaluation smoke (no fixture substitution)
         env:
           MNIST_LIVE_TEST: '1'
@@ -205,7 +213,7 @@ jobs:
           python-version: '3.12'
           cache: pip
       - name: Install reproducible experiment dependencies
-        run: python -m pip install -e '.[dev]'
+        run: python -m pip install -e '.[dev]' 'pytest>=9.0.3,<10'
       - name: Run BOTH full-length experiments on real OpenML MNIST
         run: python scripts/verify_real_mnist.py --output-root real_mnist_validation
       - name: Upload original observed results and full-dataset fingerprints

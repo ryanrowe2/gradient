@@ -7,7 +7,7 @@ The maintained [release status](release-status.md) gives current verification ev
 From the extracted archive root on Python 3.10+ with a suitable package index:
 
 ```bash
-python -m pip install -e '.[dev]'
+python -m pip install -e '.[dev]' 'pytest>=9.0.3,<10'
 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 MPLBACKEND=Agg python -m pytest -p pytest_cov -m 'not network' --cov=mnist_optimization --cov-report=term-missing
 ruff check .
 python scripts/build_release.py --output ../mnist-release.zip
@@ -27,11 +27,10 @@ This executes the historical reconstructed 4/9 protocol and a **separately label
 
 ## Hash-locked reference environment
 
-`locks/reference-py313-linux.txt` is a version snapshot, **not** a wheel hash lock. On a network-enabled Python 3.13/Linux environment:
+`locks/reference-py313-linux.txt` is a historical environment snapshot, **not** an installation lock. The current hash lock is `locks/reference-py313-linux-hashed.txt`. On a network-enabled Python 3.13/Linux environment, acquire its exact wheels and verify offline installation:
 
 ```bash
-python -m pip download --only-binary=:all: -d wheelhouse -r requirements-validation.txt 'ruff>=0.8,<1' wheel packaging
-python scripts/create_platform_lock.py --wheelhouse wheelhouse --output locks/reference-py313-linux-hashed.txt
+python -m pip download --only-binary=:all: --require-hashes -d wheelhouse -r locks/reference-py313-linux-hashed.txt
 python -m pip install --no-index --find-links wheelhouse --require-hashes --target /tmp/locked-install -r locks/reference-py313-linux-hashed.txt
 ```
 

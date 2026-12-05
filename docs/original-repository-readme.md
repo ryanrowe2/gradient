@@ -1,3 +1,5 @@
+> This is an archived README. For working navigation, open the [current project README](../README.md).
+
 # MNIST Logistic Regression & Numerical Optimization
 
 **Mathematical question:** Can we derive and implement logistic regression and first-order optimization directly in NumPy, then verify the gradients and interpret results under documented evaluation protocols?
