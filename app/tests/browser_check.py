@@ -102,9 +102,7 @@ def run(output: Path) -> None:
             with page.expect_response(lambda res: "/api/v1/predict" in res.url) as info:
                 page.click("#predict")
             assert info.value.status == 200
-            checks.append(
-                "4/9 sample strokes with exact engine parity, both models, blank rejection, keyboard drawing"
-            )
+            checks.append("4/9 sample strokes with exact engine parity, both models, blank rejection, keyboard drawing")
             page.locator('[data-view="lab"]').click()
             page.locator("#lab-summary .metric").first.wait_for()
             assert page.locator("#lab-summary .metric").count() == 3
