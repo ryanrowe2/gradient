@@ -1,14 +1,14 @@
-# Gradient — application and evidence contract
+# Gradient — application guide and engineering records
 
 **Publication update — December 3, 2026:** The reviewed Gradient release was subsequently published at protected main commit `718bf31c91bd23bad072e9226446d5f9631e502d`; [post-merge CI run 47243755104](https://github.com/ryanrowe2/mnist-logistic-optimization/actions/runs/47243755104) completed successfully. The planning, local-test limitations and certification records below describe earlier stages in chronological context. Five approved application screenshots are now published. The historical certification, scientific provenance and accepted native test-toolchain risk remain unchanged.
 
-Certification branch tested; this documentation proposal is local and has not been merged or published. Original protected baseline `62410bdf35133cac93c2eebb9ddce14725a30c05`; original scientific execution `bc5bb830ebbc33a42bac24f56e28b94310cb6842`; scientific run [43321505201](https://github.com/ryanrowe2/mnist-logistic-optimization/actions/runs/43321505201), artifact 13992320674 (original archive SHA-256 `ee176d68ad96370aef24899dfebb4d07ba67e9d04005d209b7c89a973cb95cd3`). The original artifact expires December 12, 2026; the complete private archive is preserved in the handoff. Five original numerical members are retained byte-for-byte; original example figures are not newly redistributed. The source fingerprint is `d64ede604aee6e9568d4d28beb2b087e59d7ea677dc34a6d18eaaf8ab69f7ff3`. This does not authenticate the dataset identity. The full original academic report and source package are unchanged. The original README is archived verbatim.
+Historical pre-publication record (before the December 3 protected merge). Original protected baseline `62410bdf35133cac93c2eebb9ddce14725a30c05`; original scientific execution `bc5bb830ebbc33a42bac24f56e28b94310cb6842`; scientific run [43321505201](https://github.com/ryanrowe2/mnist-logistic-optimization/actions/runs/43321505201), artifact 13992320674 (original archive SHA-256 `ee176d68ad96370aef24899dfebb4d07ba67e9d04005d209b7c89a973cb95cd3`). The original artifact expires December 12, 2026; the complete private archive is preserved in the handoff. Five original numerical members are retained byte-for-byte; original example figures are not newly redistributed. The source fingerprint is `d64ede604aee6e9568d4d28beb2b087e59d7ea677dc34a6d18eaaf8ab69f7ff3`. This does not authenticate the dataset identity. The full original academic report and source package are unchanged. The original README is archived verbatim.
 
 ## Interface and API
 
 | Route | Operation |
 |---|---|
-| GET `/` | Workspace with overview, inference, synthetic optimization and provenance views |
+| GET `/` | Workspace with overview, digit classification, optimization explorer and research methodology |
 | GET `/api/v1/experiments` | Both validated configurations and metrics |
 | GET `/api/v1/experiments/{id}` | All exact recorded iterations and objective values |
 | GET `/api/v1/experiments/{id}/weights` | Signed coefficient field and optional bias |
@@ -69,3 +69,7 @@ Visual artifact 15913372959 SHA-256: `ce619973df03b17c0f89ef9eb5cf3855867bc394d4
 | [gradient-mobile-overview.png](../figures/screenshots/gradient-mobile-overview.png) | 390 × 2410 | 147,525 | `786d0dedd43dd5497d0b3367a28283f2ca638a012444771baa53f58ee73aee78` |
 | [gradient-research-preview.png](../figures/gradient-research-preview.png) | 2160 × 976 | 131,884 | `4fe42e5d2838bbb6e8737507d4a095da5df7043925eb596370435ecf6f3dfb21` |
 | [synthetic_descent_comparison.png](../figures/synthetic_descent_comparison.png) | 1241 × 782 | 90,633 | `32bbb611c7353dd093f6f2cf4760148148063ec53c1f243a788a5dca251460e3` |
+
+## Presentation candidate
+
+The interface now explains the relationship between pixel weights, classifier scores, training loss and the three optimization directions. The methodology view leads with sample selection, training and evaluation; detailed experiment records remain available in an expandable section. The preceding certification and screenshot hashes refer to the earlier published version. Refresh the five application captures and record their actual new certification identities before publishing this revision.

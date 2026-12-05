@@ -79,6 +79,7 @@ def run(output: Path) -> None:
             page.wait_for_function("document.querySelector('#prediction').textContent !== '—'")
             pixels4 = json.loads(info.value.request.post_data)["pixels"]
             assert output4 == predict_pixels("official_4_9", pixels4)
+            assert "How the score is calculated" in page.locator("#inference").inner_text()
             page.screenshot(path=output / "gradient-inference.png", full_page=True)
             page.click("#preset9")
             with page.expect_response(lambda res: "/api/v1/predict" in res.url) as info:
@@ -102,11 +103,12 @@ def run(output: Path) -> None:
                 page.click("#predict")
             assert info.value.status == 200
             checks.append(
-                "synthetic 4/9 strokes with exact engine parity, both models, blank rejection, keyboard drawing"
+                "4/9 sample strokes with exact engine parity, both models, blank rejection, keyboard drawing"
             )
             page.locator('[data-view="lab"]').click()
             page.locator("#lab-summary .metric").first.wait_for()
             assert page.locator("#lab-summary .metric").count() == 3
+            assert "Why the paths differ" in page.locator("#lab").inner_text()
             page.screenshot(path=output / "gradient-optimization.png", full_page=True)
             page.fill("#iterations", "50")
             page.fill("#step", "0.05")
@@ -116,8 +118,11 @@ def run(output: Path) -> None:
             page.locator("#lab-summary").get_by_text("50 updates · η 0.05", exact=True).first.wait_for()
             checks.append("three real traces and parameter changes")
             page.locator('[data-view="evidence"]').click()
-            page.locator("#provenance").get_by_text("Experiment records").wait_for()
+            page.locator("#provenance").get_by_text("How the experiments work").wait_for()
+            assert "2,000 of each" in page.locator("#provenance").inner_text()
+            page.locator("#provenance summary").click()
             assert "canonical identity unverified" in page.locator("#provenance").inner_text()
+            page.locator("#provenance summary").click()
             page.screenshot(path=output / "gradient-provenance.png", full_page=True)
             checks.append("provenance view")
             page.locator('[data-view="overview"]').click()

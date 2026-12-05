@@ -1,4 +1,6 @@
-# First-order optimization: geometry, code audit, and experiments
+# First-order optimization: geometry and experiments
+
+The three direction rules describe different ways to reduce a differentiable loss. With gradient (−3, −1), weights initially (0, 0), and step size 0.1, Euclidean descent moves to (0.3, 0.1), L∞ descent to (0.4, 0.4), and greedy coordinate descent to (0.3, 0). Gradient plots these rules on a six-point, two-feature dataset.
 
 ## Historical findings from MATH 173A HW 4
 
@@ -24,9 +26,9 @@ For exactly zero gradients, all directions are zero and no coordinate is selecte
 
 The historical code labels the L1-direction routine “coordinate descent.” Here this means a *greedy coordinate-direction gradient update*, not exact minimization along a coordinate. Convergence rates, correct learning-rate scales, and runtime costs depend on the geometry and data conditioning.
 
-## Executed offline validation
+## Two-feature experiment
 
-The checked-in [`figures/synthetic_descent_comparison.png`](../figures/synthetic_descent_comparison.png) and [`results/synthetic_validation.json`](../results/synthetic_validation.json) come from `scripts/generate_synthetic_validation.py` applied to a small, explicitly documented **synthetic two-feature** binary dataset. They test loss reduction and compare the directions under the **same nominal step size**. Neither asset is MNIST or evidence of MNIST classification accuracy. They illustrate that changing the direction geometry changes loss trajectories even when learning rate and initial weights are held fixed.
+The checked-in [`figures/synthetic_descent_comparison.png`](../figures/synthetic_descent_comparison.png) and [`results/synthetic_validation.json`](../results/synthetic_validation.json) come from `scripts/generate_synthetic_validation.py` applied to a small, explicitly documented **synthetic two-feature** binary dataset. All three methods start at zero with step size 0.02 for 250 updates. The final losses are 0.12690 (Euclidean), 0.12431 (L∞), and 0.14530 (greedy coordinate). The example shows how geometry affects the path and the loss on generated data, rather than comparing digit-classification accuracy.
 
 ## Correct experimental comparisons on MNIST
 

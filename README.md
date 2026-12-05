@@ -1,31 +1,73 @@
 # Gradient | MNIST Logistic Optimization
 
-**Interactive numerical optimization with logistic regression implemented in NumPy.**
+**Handwritten digit recognition and the mathematics behind learning a classifier.**
 
-Explore historical and official-split MNIST experiments, draw a 4 or 9 for model inference, inspect learned coefficients, and execute three first-order descent methods on a controlled synthetic dataset.
+Gradient is an interactive numerical optimization laboratory built with Python, NumPy and FastAPI. Research scripts train logistic regression models, and the browser lets you explore their results: inspect training loss, see which pixels influence predictions, draw a 4 or 9, and compare three optimization methods on a two-feature dataset.
 
-Based on my UC San Diego MATH 173A research from 2024. [Attribution and licensing](#attribution-and-licensing) documents the academic and engineering provenance.
+The project grew out of my 2024 numerical optimization coursework at UC San Diego.
 
-[Quick start](#installation-and-quick-start) · [Experimental evidence](#experimental-results) · [Original academic report](docs/sources/2024-original-report.pdf)
+[Quick start](#installation-and-quick-start) · [Results](#experimental-results) · [Mathematics](#how-the-model-learns) · [Original report](docs/sources/2024-original-report.pdf)
 
-![Gradient research overview: official-split convergence, confusion matrix and learned coefficients](figures/screenshots/gradient-overview.png)
+![Training loss, classification results and learned pixel weights](figures/gradient-research-preview.png)
 
-*MNIST classification results, convergence and learned coefficients.*
+## Explore Gradient
 
-## Application
-
-| Digit classification | Optimization explorer |
+| View | What you can learn |
 |---|---|
-| ![Synthetic digit 4 inference](figures/screenshots/gradient-inference.png) | ![Three-method synthetic optimization trajectories](figures/screenshots/gradient-optimization.png) |
-| Draw a digit and inspect its 28×28 raster, signed model score and prediction. | Execute three descent geometries, adjust step size and inspect loss histories. |
+| Overview | Follow training loss, compare two experimental setups, and read the confusion matrix and pixel-weight map. |
+| Digit classification | Draw a 4 or 9, see the 28 × 28 pixel input and inspect the trained model's score and prediction. |
+| Optimization explorer | Change the step size and number of updates, then watch three algorithms move through a two-dimensional loss landscape. |
+| Research methodology | Follow how images were selected, prepared, used for training and evaluated. |
 
-[Experimental methodology](figures/screenshots/gradient-provenance.png) · [Mobile overview screenshot](figures/screenshots/gradient-mobile-overview.png) · [Measured research figure](figures/gradient-research-preview.png)
+## How the model learns
 
-The model recognizes only 4 and 9. Synthetic presets are interface examples, not MNIST test images or evidence of general accuracy. In the certified run, the official model classified both synthetic presets (4 and 9) as 4; both predictions matched the original NumPy engine. A sigmoid score is not calibrated confidence or an unknown-digit detector. No model weights were adjusted for the demonstration.
+Each image is a 28 × 28 grayscale grid, or 784 input values. Logistic regression learns a weight for every pixel. For the official-split model, pixel intensities are divided by 255 and a separate intercept is added. The weighted sum is the model's score:
+
+$$s=w^\top x+b.$$
+
+Positive scores favor 9; negative scores favor 4. The sigmoid converts the score to a number between zero and one. For the official-split model, a score of zero maps to 9; the original reconstruction treats zero as unclassified.
+
+Imagine two normalized pixels with values 0.8 and 0.4, weights −1 and 2, and an intercept of 0.3. Their contributions are −0.8 and +0.8. The final score is 0.3, giving a sigmoid score of about 0.574 and a prediction of 9. The real model combines all 784 pixels in the same way.
+
+The color map shows learned weights. Blue pixels favor 4 and amber pixels favor 9. Strongly colored pixels have a larger effect on the score when they are lit.
+
+### Training
+
+Let the labels be −1 for 4 and +1 for 9. The objective averages logistic loss and optionally adds an L2 penalty on the weights, excluding the intercept:
+
+$$F(w)=\frac1n\sum_i\log(1+e^{-y_i x_i^\top w})+\frac{\lambda}{2}\|Pw\|_2^2.$$
+
+Here the intercept is included in the augmented vector when present; P leaves its coefficient unpenalized. The gradient tells us how the loss changes with each weight:
+
+$$\nabla F(w)=-\frac1n X^\top[y\odot\sigma(-y\odot Xw)]+\lambda Pw.$$
+
+Starting with zero weights, the optimizer repeatedly updates them to reduce loss. NumPy implements the objective, gradient, sigmoid and update rules directly, using numerically stable formulas.
+
+### Three ways to move downhill
+
+Gradient's optimization explorer uses six labeled points with two features, so both learned weights fit on one chart. All three methods start at (0, 0). The background represents the loss at different weight combinations; the colored lines show successive updates.
+
+For gradient g = (−3, −1), starting weights (0, 0) and step size 0.1:
+
+| Method | Direction d, with w ← w − ηd | Next weights |
+|---|---|---|
+| Euclidean gradient descent | g = (−3, −1) | (0.3, 0.1) |
+| L∞ steepest descent | ‖g‖₁ sign(g) = (−4, −4) | (0.4, 0.4) |
+| Greedy coordinate descent | Update only the largest absolute gradient component: (−3, 0) | (0.3, 0) |
+
+Euclidean descent follows the negative gradient. L∞ descent moves each nonzero-gradient coordinate by the same magnitude. Greedy coordinate descent changes one weight at a time. Their geometry changes both the paths and the effective size of each update.
+
+![Loss histories for the three methods on a two-feature example](figures/synthetic_descent_comparison.png)
+
+At 250 updates and step size 0.02, the recorded example finishes at losses of 0.12690, 0.12431 and 0.14530 respectively. Changing the step size changes this comparison. This small generated dataset illustrates optimizer behavior; the MNIST results below were obtained using Euclidean gradient descent.
+
+[Mathematical foundations](docs/mathematical-foundations.md) · [Optimization analysis](docs/optimization-analysis.md)
 
 ## Experimental results
 
-| Measurement | Historical reconstruction | Official split |
+Two experiments use balanced samples of handwritten 4s and 9s. The first reconstructs the original 2024 setup; the second draws training and evaluation images from the official MNIST partitions.
+
+| Measurement | 2024 reconstruction | Official split |
 |---|---:|---:|
 | Held-out accuracy | **95.7%** | **96.3%** |
 | Correct / evaluated | 957 / 1,000 | 963 / 1,000 |
@@ -35,58 +77,53 @@ The model recognizes only 4 and 9. Synthetic presets are interface examples, not
 | 95% Wilson interval | 94.26–96.79% | 94.94–97.30% |
 | Final training objective | 0.000279476 | 0.178636196 |
 
-Results from [hosted scientific certification run 43321505201](https://github.com/ryanrowe2/mnist-logistic-optimization/actions/runs/43321505201), not newly trained results. Gradient verifies the archived arrays and their source fingerprint before serving them. Historical reconstruction and official evaluation have different sampling, scaling, regularization and tie rules; their accuracies are not pooled or claimed as comparative superiority. The original July 18, 2024 report recorded approximately 96% accuracy, with an unrecorded shuffle seed. OpenML dataset 554 was fetched during certification; a computed digest does not authenticate canonical dataset identity.
+The official-split experiment correctly classified 486 of 500 fours and 477 of 500 nines. Fourteen fours were predicted as nines; 23 nines were predicted as fours. These are the four cells of the confusion matrix.
 
-## Algorithms and mathematics
+The original setup used raw pixel values and no intercept or regularization. The official-split setup uses normalized pixels, an intercept, and L2 regularization. Their objectives have different scales and penalties, so the final objective values and accuracies describe each experiment rather than isolate the effect of one design choice.
 
-The binary classifier uses labels −1 and +1. The objective is mean logistic loss with optional L2 regularization excluding the intercept:
+The drawing tool uses these saved model weights. Its two built-in drawings are hand-designed examples; the recorded official-split model predicts 4 for both. Try different handwriting to explore how a linear pixel classifier responds to stroke shape and placement. Its sigmoid score is a model output, not a calibrated probability of being correct.
 
-$$F(w)=\frac1n\sum_i\log(1+e^{-y_i x_i^\top w})+\frac{\lambda}{2}\|Pw\|_2^2.$$
-
-$$\nabla F(w)=-\frac1n X^\top[y\odot\sigma(-y\odot Xw)]+\lambda Pw.$$
-
-| Method | Direction (update: w ← w − ηd) |
-|---|---|
-| Euclidean GD | $d=g$ |
-| L∞ steepest descent | $d=\|g\|_1\operatorname{sign}(g)$ |
-| Greedy coordinate | $d=g_{j^*}e_{j^*}$, $j^*=\arg\max_j\lvert g_j\rvert$ |
-
-Stable softplus, sigmoid and checked reductions are implemented directly in NumPy. The optimization explorer computes full parameter paths via the existing optimizer; equal update counts do not imply equal computation costs. The recovered full MNIST evidence concerns gradient descent only. See [derivations](docs/mathematical-foundations.md) and [optimization analysis](docs/optimization-analysis.md).
+The results come from the [recorded research run](https://github.com/ryanrowe2/mnist-logistic-optimization/actions/runs/43321505201). The original report recorded about 96% accuracy. [Evaluation methodology](docs/evaluation-methodology.md) explains sampling, uncertainty and dataset provenance.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-  UI[HTML CSS JavaScript] --> API[Local FastAPI adapter]
-  API --> ENG[Existing NumPy engine]
-  API --> E[Hash-verified experiment artifacts]
-  ENG --> P[Inference and synthetic traces]
-  E --> V[Recorded metrics and coefficients]
+  A[MNIST 4 and 9 images] --> B[Prepare training and evaluation samples]
+  B --> C[NumPy logistic regression]
+  C --> D[Saved weights and experiment results]
+  D --> E[FastAPI]
+  F[Browser drawing: 784 pixels] --> E
+  E --> G[NumPy prediction]
+  D --> G
+  G --> H[Score and predicted digit]
+  I[Two-feature dataset] --> J[NumPy optimizer]
+  E --> J
+  J --> K[Loss values and weight paths]
+  E --> L[Charts and pixel weights]
 ```
 
-No dataset download, database or external service is needed at application startup. The API verifies a fixed evidence allowlist and the research source fingerprint, accepts only bounded JSON inputs, and uses the same underlying scoring, prediction and optimization functions. No drawing is stored. The model is binary and its sigmoid score is not calibrated confidence.
+Research scripts prepare the datasets and train models; the local application reads the saved results. The browser handles drawing, visualization and controls, while FastAPI calls the NumPy engine for predictions and optimizer traces. Keeping those calculations in one engine makes the interactive demonstrations consistent with the research implementation.
 
 ## Installation and quick start
 
-Use Python 3.13 from the source checkout. The application has been tested on Linux; the research package supports Python 3.10+. The experiment data is bundled, so no MNIST download is required.
+Use Python 3.13 and run from the source checkout.
 
-Create and activate a virtual environment using the commands for your shell.
-
-Linux or macOS (Python 3.13):
+Linux or macOS:
 
 ```bash
 python3.13 -m venv .venv
 source .venv/bin/activate
 ```
 
-Windows PowerShell (Python 3.13):
+Windows PowerShell:
 
 ```powershell
 py -3.13 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 ```
 
-Full application testing covers Linux. With the environment activated, install and launch from the repository root:
+Then install and launch:
 
 ```bash
 python -m pip install -e '.[dev]'
@@ -94,7 +131,7 @@ python -m pip install -r requirements-app.txt
 python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-Open http://127.0.0.1:8000 in a browser. Run from the source checkout, not the research-only wheel. The application requirements are resolution inputs, not an exact lock. The [recorded test environment](https://github.com/ryanrowe2/mnist-logistic-optimization/actions/runs/47235659477/artifacts/15788367696) contains the exact historical dependency locks, subject to artifact retention. See [application documentation](docs/gradient-application.md) for reproducibility details. Re-resolve and audit dependencies for new installations; run this application locally, not as a public service. Browser tooling is only needed for testing, not normal application startup.
+Open http://127.0.0.1:8000. The saved results are bundled, so the application does not need to download MNIST. Full application testing has covered Linux; the research package supports Python 3.10+. Use current audited dependencies and a supported browser. The application is designed for local use.
 
 ## Research reproduction
 
@@ -105,24 +142,11 @@ python scripts/verify_real_mnist.py --output-root results/full_real_validation
 python scripts/tune_optimizers.py --protocol official --output results/train_only_tuning
 ```
 
-Live OpenML reproduction requires network access and a fresh output directory; it is not required for Gradient's bundled data. The historical configuration uses raw pixels and class-order slices; official evaluation uses the official partition, fixed /255 scaling and an unpenalized intercept. Read [evaluation methodology](docs/evaluation-methodology.md), [original experiment reconstruction](docs/original-experiment.md), [limitations](docs/limitations.md), and [reproducibility](docs/reproducibility.md).
+Live OpenML reproduction requires network access and a fresh output directory. See [reproducibility](docs/reproducibility.md), [original experiment](docs/original-experiment.md), and [limitations](docs/limitations.md).
 
-## Engineering verification
-
-[Hosted certification run 47235659477](https://github.com/ryanrowe2/mnist-logistic-optimization/actions/runs/47235659477) passed all four required jobs against certification commit `fbbdfaf94bc6b02fb78850b51374620d475c970b`:
-
-| Verification | Recorded result |
-|---|---|
-| Research matrix | 294 tests passed on each of Python 3.10, 3.12 and 3.13; one network case deselected per environment |
-| Locked application environment | 294 research tests, 96 application tests and nine live HTTP groups passed |
-| Dependencies | Eight build and 47 application wheel entries independently validated; offline installation, pip check and both installed Python audits passed with no known vulnerabilities reported |
-| Chromium | Seven browser check groups, four views at 1440/768/390/320 px, no horizontal overflow, console errors, CSP violations or external browser requests |
-| Visual evidence | Eight browser captures verified by SHA-256 |
-
-The computational package, original regression tests and academic report are preserved. The historical browser certification used an isolated source-built Playwright toolchain. See the [application certification and native-toolchain security record](docs/gradient-application.md) and [release status](docs/release-status.md) for the accepted residual risk and maintenance requirements.
+## Testing and repository guide
 
 ```bash
-# From an independently verified, audited application environment:
 python -m pytest -m 'not network'
 python -m pytest app/tests -q
 python app/tests/http_check.py
@@ -131,17 +155,14 @@ python scripts/build_release.py --output ../mnist-logistic-optimization-release.
 python scripts/verify_release.py ../mnist-logistic-optimization-release.zip
 ```
 
-For browser certification use the pinned official-source workflow in `.github/workflows/ci.yml`, with a separately authenticated external Node runtime and recorded Chromium version; review applicable native advisories before new certification runs. Do not substitute the rejected binary wheel or bypass the validator. See [capture provenance](docs/gradient-application.md) for the current screenshots.
+- app/ — FastAPI application, browser interface and saved research results.
+- src/mnist_optimization/ — objective, gradient, optimizers, data preparation and evaluation.
+- scripts/ — experiment reproduction, optimizer comparison and release tooling.
+- tests/ — research regression tests.
+- docs/ — mathematical derivations, methodology, original report and engineering records.
 
-## Repository navigation
-
-- `app/` — application adapter, frontend, recovered numerical evidence and application tests.
-- `src/mnist_optimization/` — numerical objective, gradient, optimization, dataset splitting and evaluation.
-- `scripts/` — research reproduction, tuning, synthetic validation, dependency lock and publication integrity.
-- `tests/` — preserved original regression tests.
-- `docs/` — research methodology, original report and engineering history. Read the [original README in its historical repository context](https://github.com/ryanrowe2/mnist-logistic-optimization/blob/62410bdf35133cac93c2eebb9ddce14725a30c05/README.md) for its relative links, or view the [byte-identical archived copy](docs/original-repository-readme.md).
-- `locks/`, `release-files.json`, `MANIFEST.sha256` — reference environment and release inventory.
+The [application documentation](docs/gradient-application.md) contains API details, test-environment requirements, historical certification results, screenshot records and dependency maintenance guidance. See also [release status](docs/release-status.md).
 
 ## Attribution and licensing
 
-Ryan Rowe · UC San Diego Mathematics–Computer Science · MATH 173A numerical optimization. The original July 18, 2024 report is preserved verbatim. The modern NumPy package and Gradient application are subsequent reconstruction and engineering work. MNIST creators: Yann LeCun, Corinna Cortes and Christopher J. C. Burges; data acquisition via OpenML dataset 554. Software is MIT licensed; MNIST is documented as CC BY-SA 3.0. Third-party data and academic materials retain their applicable rights; see the [curated numerical evidence and approved screenshot notice](docs/gradient-evidence-rights.md). See [ATTRIBUTION.md](ATTRIBUTION.md) and [LICENSE](LICENSE).
+Ryan Rowe · UC San Diego Mathematics–Computer Science · MATH 173A numerical optimization. The July 18, 2024 academic report is preserved verbatim. The NumPy package and Gradient application are subsequent reconstruction and engineering work. MNIST creators: Yann LeCun, Corinna Cortes and Christopher J. C. Burges; data acquisition via OpenML dataset 554. Software is MIT licensed; MNIST is documented as CC BY-SA 3.0. See [ATTRIBUTION.md](ATTRIBUTION.md), [LICENSE](LICENSE) and [evidence rights](docs/gradient-evidence-rights.md).
