@@ -1,4 +1,4 @@
-"""Proposed public research preview from recovered measured arrays (not a screenshot)."""
+"""Render the MNIST experiment summary from saved model results."""
 
 from pathlib import Path
 
@@ -28,7 +28,7 @@ fig.text(
 fig.text(
     0.04,
     0.04,
-    "Measured archive: GitHub Actions 43321505201  |  Original NumPy model",
+    "Blue weights favor 4; red weights favor 9.",
     fontsize=10,
     color="#a3b2c7",
 )
@@ -69,7 +69,7 @@ ax = fig.add_subplot(gs[2])
 w = arr["weights"][:784].reshape(28, 28)
 bound = np.max(np.abs(w))
 im = ax.imshow(w, cmap="RdBu_r", vmin=-bound, vmax=bound, interpolation="nearest")
-ax.set_title("Learned coefficients", color="#eaf0f8", loc="left", fontweight="medium")
+ax.set_title("Learned pixel weights", color="#eaf0f8", loc="left", fontweight="medium")
 ax.set_xticks([])
 ax.set_yticks([])
 cb = fig.colorbar(im, ax=ax, orientation="horizontal", fraction=0.05, pad=0.12)

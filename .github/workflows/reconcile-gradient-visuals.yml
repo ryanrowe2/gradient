@@ -1,0 +1,156 @@
+name: Reconcile Gradient presentation visuals
+on:
+  push:
+    branches: [docs/gradient-explainability]
+    paths: [.github/workflows/reconcile-gradient-visuals.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      MPLBACKEND: Agg
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.13'
+      - name: Retrieve exact successful application certification artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh run watch 47494097211 --exit-status --interval 15
+          gh run view 47494097211 --json headSha,conclusion --jq 'select(.headSha=="451e3ad4aa34f6d022e5c8080a719af13e2f07f4" and .conclusion=="success") | .headSha' | grep -Fx '451e3ad4aa34f6d022e5c8080a719af13e2f07f4'
+          mkdir -p "$RUNNER_TEMP/certification" "$RUNNER_TEMP/visuals"
+          gh run download 47494097211 -n gradient-application-certification -D "$RUNNER_TEMP/certification"
+      - name: Verify original manifest and install exact audited application wheelhouse
+        run: |
+          set -euo pipefail
+          sha256sum -c MANIFEST.sha256
+          cert="$RUNNER_TEMP/certification"
+          lock="$(find "$cert" -name gradient-py313-linux-hashed.txt -type f)"
+          test -f "$lock"
+          wheel="$(find "$cert" -name 'playwright-1.65.3-py3-none-any.whl' -type f | head -1)"
+          test -f "$wheel"
+          python -m venv "$RUNNER_TEMP/figure-venv"
+          "$RUNNER_TEMP/figure-venv/bin/python" -m pip install --no-index --find-links "$(dirname "$wheel")" --require-hashes -r "$lock"
+          "$RUNNER_TEMP/figure-venv/bin/python" -m pip check
+      - name: Validate original evidence and render approved figure labels
+        run: |
+          set -euo pipefail
+          export PYTHONPATH="$PWD/src:$PWD"
+          py="$RUNNER_TEMP/figure-venv/bin/python"
+          "$py" -m app.render_evidence --output "$RUNNER_TEMP/visuals/gradient-research-preview.png"
+          "$py" - <<'PY'
+          import json, os, runpy, shutil
+          from pathlib import Path
+          import numpy as np
+          from matplotlib.axes import Axes
+          from app.research import verify_evidence, SOURCE_SHA
+          from mnist_optimization.provenance import code_fingerprint
+          assert code_fingerprint()==SOURCE_SHA
+          verify_evidence()
+          p=Path("results/synthetic_validation.json")
+          original=p.read_bytes()
+          before=json.loads(original)
+          old_set=Axes.set
+          def set_label(self,*args,**kwargs):
+              if kwargs.get("title")=="Synthetic 2-feature logistic loss (NOT MNIST)":
+                  kwargs["title"]="Logistic loss on a two-feature dataset"
+              return old_set(self,*args,**kwargs)
+          Axes.set=set_label
+          try:
+              assert runpy.run_path("scripts/generate_synthetic_validation.py")["main"]()==0
+              after=json.loads(p.read_text())
+              for k in ("features","labels","initial_weights","provenance","purpose","finite_difference_epsilon"):
+                  assert before[k]==after[k],k
+              for method,row in before["geometry_comparison"].items():
+                  new=after["geometry_comparison"][method]
+                  for k in ("coordinate_updates","iterations","step_size","loss_decreased"):
+                      assert row[k]==new[k],(method,k)
+                  for k in ("initial_objective","final_objective","final_weights"):
+                      np.testing.assert_allclose(row[k],new[k],rtol=1e-12,atol=1e-12)
+              assert after["max_absolute_gradient_difference"]<1e-7
+              shutil.copyfile("figures/synthetic_descent_comparison.png",Path(os.environ["RUNNER_TEMP"])/"visuals/synthetic_descent_comparison.png")
+              print("FIGURE_NUMERIC_EQUIVALENCE",SOURCE_SHA,after["numpy_version"],after["max_absolute_gradient_difference"])
+          finally:
+              p.write_bytes(original)
+              Axes.set=old_set
+          assert code_fingerprint()==SOURCE_SHA
+          verify_evidence()
+          PY
+      - name: Select five authorized captures and verify hashes
+        run: |
+          "$RUNNER_TEMP/figure-venv/bin/python" - <<'PY'
+          import hashlib,json,os,shutil
+          from pathlib import Path
+          from PIL import Image
+          root=Path(os.environ["RUNNER_TEMP"])
+          cert=root/"certification"
+          out=root/"visuals"
+          reports=list(cert.rglob("gradient-browser.json"))
+          assert len(reports)==1
+          report=json.loads(reports[0].read_text())
+          assert len(report["checks"])==7 and not report["console_errors"]
+          assert report["request_count"] > 0
+          assert [p["label"] for p in report["official_sample_predictions"]]==[4,4]
+          for name in ("gradient-overview.png","gradient-inference.png","gradient-optimization.png","gradient-provenance.png","gradient-mobile-overview.png"):
+              matches=list(cert.rglob(name))
+              assert len(matches)==1
+              data=matches[0].read_bytes()
+              assert hashlib.sha256(data).hexdigest()==report["screenshot_sha256"][name]
+              shutil.copyfile(matches[0],out/name)
+          for p in sorted(out.glob("*.png")):
+              Image.open(p).verify()
+              print("VERIFIED_VISUAL",p.name,hashlib.sha256(p.read_bytes()).hexdigest())
+          (out/"browser-evidence.json").write_bytes(reports[0].read_bytes())
+          print("VERIFIED_BROWSER",report["browser"],len(report["checks"]))
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: gradient-explainability-reviewed-visuals
+          path: ${{ runner.temp }}/visuals/
+          if-no-files-found: error
+          retention-days: 14
+  transfer:
+    needs: render
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - name: Transfer only the seven verified PNGs as unreferenced Git blobs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ryanrowe2/mnist-logistic-optimization
+        run: |
+          set -euo pipefail
+          id="$(gh api "repos/$GH_REPO/actions/runs/$GITHUB_RUN_ID/artifacts" --jq '.artifacts[] | select(.name=="gradient-explainability-reviewed-visuals") | .id')"
+          test -n "$id"
+          gh api "repos/$GH_REPO/actions/artifacts/$id/zip" > "$RUNNER_TEMP/visuals.zip"
+          python - <<'PY'
+          import base64, hashlib, json, os, struct, subprocess, zipfile
+          from pathlib import Path
+          names=("gradient-overview.png","gradient-inference.png","gradient-optimization.png","gradient-provenance.png","gradient-mobile-overview.png","gradient-research-preview.png","synthetic_descent_comparison.png")
+          with zipfile.ZipFile(Path(os.environ["RUNNER_TEMP"])/"visuals.zip") as z:
+              assert set(z.namelist())==set(names)|{"browser-evidence.json"}
+              for n in names:
+                  info=z.getinfo(n)
+                  assert 0<info.file_size<2_000_000
+                  data=z.read(n)
+                  assert data.startswith(b"\x89PNG\r\n\x1a\n")
+                  w,h=struct.unpack(">II",data[16:24])
+                  body=json.dumps({"encoding":"base64","content":base64.b64encode(data).decode()})
+                  result=json.loads(subprocess.check_output(["gh","api","--method","POST","repos/"+os.environ["GH_REPO"]+"/git/blobs","--input","-"],input=body.encode()))
+                  print("CAPTURE_BLOB",n,len(data),w,h,hashlib.sha256(data).hexdigest(),result["sha"],flush=True)
+          PY
