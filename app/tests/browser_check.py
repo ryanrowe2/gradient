@@ -80,6 +80,12 @@ def run(output: Path) -> None:
             pixels4 = json.loads(info.value.request.post_data)["pixels"]
             assert output4 == predict_pixels("official_4_9", pixels4)
             assert "How the score is calculated" in page.locator("#inference").inner_text()
+            page.locator("#explain-live").wait_for(state="visible")
+            breakdown = page.locator("#score-breakdown")
+            assert abs(float(breakdown.get_attribute("data-sum")) - output4["score"]) < 1e-9
+            page.locator("#explain-products").focus()
+            page.keyboard.press("ArrowRight")
+            assert "Intensity" in page.locator("#pixel-inspect").inner_text()
             page.screenshot(path=output / "gradient-inference.png", full_page=True)
             page.click("#preset9")
             with page.expect_response(lambda res: "/api/v1/predict" in res.url) as info:
@@ -89,11 +95,16 @@ def run(output: Path) -> None:
             pixels9 = json.loads(info.value.request.post_data)["pixels"]
             assert output9 == predict_pixels("official_4_9", pixels9)
             assert pixels4 != pixels9
+            assert abs(float(breakdown.get_attribute("data-sum")) - output9["score"]) < 1e-9
             page.select_option("#model", "historical_4_9")
             with page.expect_response(lambda res: "/api/v1/predict" in res.url) as info:
                 page.click("#predict")
-            assert info.value.json()["id"] == "historical_4_9"
+            historical = info.value.json()
+            assert historical["id"] == "historical_4_9"
+            page.locator("#explain-live").wait_for(state="visible")
+            assert abs(float(breakdown.get_attribute("data-sum")) - historical["score"]) < 1e-8
             page.click("#clear")
+            assert page.locator("#explain-live").is_hidden()
             page.click("#predict")
             assert "nonblank" in page.locator("#error").inner_text()
             page.locator("#draw").focus()
@@ -108,13 +119,22 @@ def run(output: Path) -> None:
             assert page.locator("#lab-summary .metric").count() == 3
             assert "Why the paths differ" in page.locator("#lab").inner_text()
             page.screenshot(path=output / "gradient-optimization.png", full_page=True)
+            page.locator("#lab-iteration").fill("0")
+            assert page.locator("#lab-iteration-value").inner_text() == "0 / 250"
+            initial = page.locator("#lab-summary .metric").evaluate_all("(els) => els.map(e => e.dataset.loss)")
+            assert all(abs(float(v) - 0.6931471805599453) < 1e-12 for v in initial)
             page.fill("#iterations", "50")
             page.fill("#step", "0.05")
             with page.expect_response(lambda res: "/api/v1/lab/trace" in res.url) as info:
                 page.click("#runlab")
-            assert all(len(t["points"]) == 51 for t in info.value.json()["traces"])
+            traces = info.value.json()["traces"]
+            assert all(len(t["points"]) == 51 for t in traces)
             page.locator("#lab-summary").get_by_text("50 updates · η 0.05", exact=True).first.wait_for()
-            checks.append("three real traces and parameter changes")
+            page.locator("#lab-iteration").fill("17")
+            assert page.locator("#lab-iteration-value").inner_text() == "17 / 50"
+            observed = page.locator("#lab-summary .metric").evaluate_all("(els) => els.map(e => Number(e.dataset.loss))")
+            assert observed == [trace["losses"][17] for trace in traces]
+            checks.append("three real traces, parameter changes and synchronized iteration inspection")
             page.locator('[data-view="evidence"]').click()
             page.locator("#provenance").get_by_text("How the experiments work").wait_for()
             assert "2,000 of each" in page.locator("#provenance").inner_text()

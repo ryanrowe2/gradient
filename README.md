@@ -2,7 +2,7 @@
 
 **Handwritten digit classification with logistic regression and numerical optimization.**
 
-Gradient is a browser-based application built with Python, NumPy and FastAPI. The research scripts train a classifier to recognize handwritten 4s and 9s. In the application, you can draw a digit, inspect the learned pixel weights and predictions, and compare three ways to reduce logistic loss.
+Gradient explores how a linear classifier learns to recognize handwriting. Draw a 4 or 9, see which pixels influence the prediction, and compare how three optimization algorithms learn weights. The application uses a NumPy research engine behind a FastAPI interface. In the recorded official-split experiment, the classifier correctly recognized 963 of 1,000 held-out images (96.3%).
 
 The project grew out of my 2024 numerical optimization coursework at UC San Diego.
 
@@ -10,7 +10,7 @@ The project grew out of my 2024 numerical optimization coursework at UC San Dieg
 
 ![Gradient overview: 96.3% evaluation accuracy, training objective, confusion matrix and learned pixel weights](figures/screenshots/gradient-overview.png)
 
-## Explore Gradient
+## Explore the application
 
 | View | What you can learn |
 |---|---|
@@ -24,6 +24,12 @@ The project grew out of my 2024 numerical optimization coursework at UC San Dieg
 | ![Draw and classify a handwritten digit](figures/screenshots/gradient-inference.png) | ![Compare the optimization paths and loss histories](figures/screenshots/gradient-optimization.png) |
 
 [Research methodology view](figures/screenshots/gradient-provenance.png) · [Mobile overview](figures/screenshots/gradient-mobile-overview.png)
+
+## Anatomy of a prediction
+
+Draw a digit and select **Classify digit**. The drawing is cropped, centered and resized to a 28 × 28 raster. For the official-split model, a pixel intensity of 204 becomes 0.8 after division by 255. Each prepared pixel is multiplied by its corresponding weight. Blue contributions pull the score toward 4; amber contributions pull it toward 9. The input, coefficients and elementwise products appear side by side; select a pixel to inspect its contribution. The interface adds the negative and positive products and the intercept to reconstruct the model score.
+
+The sample 4 has score −0.52603 (sigmoid 0.37144). Its negative total is why the model predicts 4. The sample 9 has score −0.24981 and is also classified as 4, illustrating how stroke position and shape affect a linear classifier. Neither drawing is an evaluation image.
 
 ## How the model learns
 
@@ -49,11 +55,11 @@ $$\nabla F(w)=-\frac1n X^\top[y\odot\sigma(-y\odot Xw)]+\lambda Pw.$$
 
 A correctly classified image has a positive signed margin, which contributes less loss as the margin grows. An incorrect prediction contributes more loss. With all weights at zero and no penalty, the mean loss is log(2), approximately 0.693.
 
-The optimizer starts at zero and repeatedly updates the weights to reduce the objective. Scaling pixels to [0, 1] puts them on a consistent numerical range; L2 regularization discourages large pixel weights. The intercept allows the decision boundary to shift. NumPy computes the objective, gradient, sigmoid and update rules directly. In particular, `np.logaddexp` avoids the overflow that can occur when evaluating exponentials in logistic loss.
+The optimizer starts at zero and repeatedly updates the weights to reduce the objective. In the official-split experiment, the objective fell from 0.69315 to 0.17864, a 74.2% reduction. Scaling pixels to [0, 1] puts them on a consistent numerical range; L2 regularization discourages large pixel weights. The intercept allows the decision boundary to shift. NumPy computes the objective, gradient, sigmoid and update rules directly. In particular, `np.logaddexp` avoids the overflow that can occur when evaluating exponentials in logistic loss.
 
 ### Three ways to move downhill
 
-Gradient's optimization explorer uses six labeled points with two features, so both learned weights fit on one chart. All three methods start at (0, 0). The background represents the loss at different weight combinations; the colored lines show successive updates.
+Gradient's optimization explorer uses six labeled points with two features, so both learned weights fit on one chart. All three methods start at (0, 0). The background and interpolated contours represent the loss at different weight combinations; the colored lines show successive updates. The iteration selector moves all three markers to the same update and reports their weights and losses.
 
 For gradient g = (−3, −1), starting weights (0, 0) and step size 0.1:
 
@@ -91,7 +97,7 @@ The official-split experiment correctly classified 486 of 500 fours and 477 of 5
 
 The original setup used raw pixel values and no intercept or regularization. The official-split setup uses normalized pixels, an intercept, and L2 regularization. Their objectives have different scales and penalties, so the final objective values and accuracies describe each experiment rather than isolate the effect of one design choice.
 
-The drawing tool uses these saved model weights. The two built-in drawings are simple examples of handwriting. In the official-split model, the sample 4 has score −0.52603, while the sample 9 has score −0.24981. Both are classified as 4. The second example shows how a linear pixel classifier can misread an unfamiliar stroke pattern even when it performs well on the evaluation set. The sigmoid score is a model output, not a calibrated probability of being correct.
+The drawing tool uses these saved model weights. Its sigmoid score describes the model output rather than a calibrated probability of being correct.
 
 [View the experiment summary figure](figures/gradient-research-preview.png).
 
@@ -125,6 +131,11 @@ flowchart LR
     F[Two-feature dataset] --> E
     C --> D
     D --> G[Prediction and score]
+    C --> K[Pixel coefficients]
+    K --> L[Browser contribution map]
+    A --> L
+    G --> L
+    L --> J
     E --> H[Weight paths and loss history]
     B --> I[Overview charts and weights]
     G --> J[Browser displays]

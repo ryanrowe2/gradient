@@ -91,3 +91,9 @@ Visual artifact 15921926428 SHA-256: `c75e59030f9c6bd50b05d5623b78ea37c0188d1817
 | [gradient-mobile-overview.png](../figures/screenshots/gradient-mobile-overview.png) | 390 × 2594 | 169,489 | `e188f39a366c0e10d1a0323cedfc36add199da4e9c95ac31a29f03382f1a5516` |
 | [gradient-research-preview.png](../figures/gradient-research-preview.png) | 2160 × 976 | 129,371 | `5ca9ce931d375cd6c55efa7b4ea5356f2baf7c2804330b12f11d601de7ffe75e` |
 | [synthetic_descent_comparison.png](../figures/synthetic_descent_comparison.png) | 1241 × 782 | 90,435 | `9992c792d2816de4624124273f585b85e82f306b31a9531b7e87ac6dd87092c8` |
+
+## Interactive prediction explanations and optimization inspection
+
+The browser requests a prediction and its selected model’s saved coefficients together. It applies the same raw or normalized input scaling as the NumPy prediction function, multiplies each of the 784 inputs by its coefficient, and adds the intercept when present. The independently reconstructed sum must agree with the API score within floating-point tolerance. Drawing or model changes invalidate the previous explanation. The original prediction endpoint remains authoritative.
+
+The optimization slider selects the same index in all three returned point and loss arrays. Equal-loss contours are interpolated from the returned objective grid, with equal numerical scale on the two parameter axes. Neither feature changes the training algorithms, model artifacts, or API request constraints.
